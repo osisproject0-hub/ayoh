@@ -1,0 +1,207 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Represents a user of the system, can be an admin, teacher, or student.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string", "enum": ["admin", "teacher", "student"] },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string", "format": "uri" }
+      },
+      "required": ["email", "role"]
+    },
+    "SchoolProfile": {
+      "title": "School Profile",
+      "description": "Singleton entity for storing the school's general information.",
+      "type": "object",
+      "properties": {
+        "visi": { "type": "string" },
+        "misi": { "type": "string" },
+        "sejarah": { "type": "string" },
+        "contactInfo": {
+          "type": "object",
+          "properties": {
+            "address": { "type": "string" },
+            "phone": { "type": "string" },
+            "email": { "type": "string", "format": "email" }
+          }
+        }
+      }
+    },
+    "NewsArticle": {
+      "title": "News Article",
+      "description": "Represents a news article or blog post.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "imageUrl": { "type": "string", "format": "uri" },
+        "authorId": { "$ref": "#/entities/User" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["Published", "Draft"] }
+      },
+      "required": ["title", "content", "authorId", "createdAt", "status"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Represents a school-wide announcement.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "authorId": { "$ref": "#/entities/User" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["Active", "Archived"] }
+      },
+      "required": ["title", "content", "authorId", "createdAt", "status"]
+    },
+    "Event": {
+      "title": "Event",
+      "description": "Represents an academic or general school event.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "startDate": { "type": "string", "format": "date-time" },
+        "endDate": { "type": "string", "format": "date-time" },
+        "location": { "type": "string" },
+        "type": { "type": "string", "enum": ["Academic", "General"] }
+      },
+      "required": ["name", "startDate", "type"]
+    },
+    "Teacher": {
+      "title": "Teacher/Staff",
+      "description": "Represents a teacher or staff member.",
+      "type": "object",
+      "properties": {
+        "userId": { "$ref": "#/entities/User" },
+        "fullName": { "type": "string" },
+        "employeeId": { "type": "string", "description": "NIP or other unique staff ID" },
+        "position": { "type": "string" },
+        "subjectsTaught": { "type": "array", "items": { "type": "string" } },
+        "photoUrl": { "type": "string", "format": "uri" },
+        "bio": { "type": "string" }
+      },
+      "required": ["userId", "fullName", "position"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Represents a student.",
+      "type": "object",
+      "properties": {
+        "userId": { "$ref": "#/entities/User" },
+        "fullName": { "type": "string" },
+        "studentId": { "type": "string", "description": "NIS" },
+        "class": { "type": "string" },
+        "enrollmentYear": { "type": "number" }
+      },
+      "required": ["userId", "fullName", "studentId", "class"]
+    },
+    "Extracurricular": {
+      "title": "Extracurricular Activity",
+      "description": "Represents an extracurricular club or activity.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "supervisorId": { "$ref": "#/entities/Teacher" },
+        "schedule": { "type": "string" }
+      },
+      "required": ["name", "supervisorId"]
+    },
+    "Achievement": {
+      "title": "Achievement",
+      "description": "Represents a school or student achievement.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "winnerName": { "type": "string" },
+        "category": { "type": "string" },
+        "level": { "type": "string", "enum": ["School", "District", "Province", "National", "International"] },
+        "date": { "type": "string", "format": "date" },
+        "proofUrl": { "type": "string", "format": "uri" }
+      },
+      "required": ["title", "winnerName", "level", "date"]
+    },
+    "Registration": {
+      "title": "Student Registration (PPDB)",
+      "description": "Represents a new student registration form.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string" },
+        "previousSchool": { "type": "string" },
+        "parentName": { "type": "string" },
+        "contact": { "type": "string" },
+        "registrationDate": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["Pending", "Accepted", "Rejected"] },
+        "formPayload": { "type": "object", "description": "Stores the complete form data as a JSON object" }
+      },
+      "required": ["fullName", "contact", "registrationDate", "status"]
+    },
+    "LearningMaterial": {
+      "title": "Learning Material (LMS)",
+      "description": "Represents a piece of learning material for a subject.",
+      "type": "object",
+      "properties": {
+        "subject": { "type": "string" },
+        "chapter": { "type": "string" },
+        "title": { "type": "string" },
+        "fileUrl": { "type": "string", "format": "uri" },
+        "uploaderId": { "$ref": "#/entities/Teacher" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["subject", "title", "fileUrl", "uploaderId"]
+    }
+  },
+  "auth": {
+    "providers": ["email"]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Stores individual user accounts."
+    },
+    "/schoolProfile/main": {
+      "schema": { "$ref": "#/entities/SchoolProfile" },
+      "description": "A single document to hold the school's profile information."
+    },
+    "/news/{newsId}": {
+      "schema": { "$ref": "#/entities/NewsArticle" },
+      "description": "Collection for news articles."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Collection for announcements."
+    },
+    "/events/{eventId}": {
+      "schema": { "$ref": "#/entities/Event" },
+      "description": "Collection for calendar events."
+    },
+    "/teachers/{teacherId}": {
+      "schema": { "$ref": "#/entities/Teacher" },
+      "description": "Collection for teacher and staff profiles."
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Collection for student profiles."
+    },
+    "/extracurriculars/{extracurricularId}": {
+      "schema": { "$ref": "#/entities/Extracurricular" },
+      "description": "Collection for extracurricular activities."
+    },
+    "/achievements/{achievementId}": {
+      "schema": { "$ref": "#/entities/Achievement" },
+      "description": "Collection for school and student achievements."
+    },
+    "/registrations/{registrationId}": {
+      "schema": { "$ref": "#/entities/Registration" },
+      "description": "Collection for new student registrations (PPDB)."
+    },
+    "/learningMaterials/{materialId}": {
+      "schema": { "$ref": "#/entities/LearningMaterial" },
+      "description": "Collection for learning materials (LMS)."
+    }
+  }
+}
