@@ -2,13 +2,13 @@
 
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import { useDocument } from '@/hooks/use-firestore';
-import { Registration } from '@/types';
+import { useDocument, useCollection } from '@/hooks/use-firestore';
+import { Registration, UploadedFile } from '@/types';
 import { Header } from '@/app/header';
 import { Footer } from '@/components/footer';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { AlertCircle, CheckCircle, Clock, RefreshCw, XCircle, Users, FileText } from 'lucide-react';
+import { AlertCircle, CheckCircle, Clock, RefreshCw, XCircle, Users, FileText, Download } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
@@ -17,6 +17,9 @@ import { Button } from '@/components/ui/button';
 export default function RegistrationStatusPage() {
     const { id: registrationId } = useParams();
     const { data: registration, loading } = useDocument<Registration>('registrations', registrationId as string);
+    const { data: files, loading: filesLoading } = useCollection<UploadedFile>(`registrations/${registrationId}/uploadedFiles`);
+
+    const uploadedFiles = files[0];
 
     const getStatusInfo = (status: Registration['status']) => {
         switch (status) {
@@ -93,7 +96,7 @@ export default function RegistrationStatusPage() {
          <div className="flex flex-col min-h-screen bg-secondary/30">
             <Header />
             <main className="flex-1 py-12 md:py-20">
-                <div className="container max-w-3xl mx-auto">
+                <div className="container max-w-4xl mx-auto">
                     <Card className="shadow-lg">
                         <CardHeader>
                             <div className="flex flex-col md:flex-row md:items-start md:gap-6">
@@ -108,28 +111,51 @@ export default function RegistrationStatusPage() {
                             </div>
                         </CardHeader>
                         <CardContent>
-                            <div className="border-t pt-6 mt-6">
-                                <h3 className="flex items-center gap-2 font-semibold mb-4">
-                                    <FileText className="h-5 w-5"/>
-                                    Detail Pendaftaran
-                                </h3>
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 text-sm">
-                                    <div>
-                                        <p className="text-muted-foreground">ID Pendaftaran</p>
-                                        <p className="font-mono">{registration.id}</p>
+                            <div className="border-t pt-6 grid md:grid-cols-2 gap-8">
+                                <div>
+                                    <h3 className="flex items-center gap-2 font-semibold mb-4 text-lg">
+                                        <FileText className="h-5 w-5"/>
+                                        Detail Pendaftaran
+                                    </h3>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 text-sm">
+                                        <div>
+                                            <p className="text-muted-foreground">ID Pendaftaran</p>
+                                            <p className="font-mono">{registration.id}</p>
+                                        </div>
+                                        <div>
+                                            <p className="text-muted-foreground">Tanggal Daftar</p>
+                                            <p>{registration.registrationDate ? format(registration.registrationDate.toDate(), 'd MMMM yyyy, HH:mm', { locale: id }) : '-'}</p>
+                                        </div>
+                                        <div>
+                                            <p className="text-muted-foreground">Nama Lengkap</p>
+                                            <p className="font-semibold">{registration.fullName}</p>
+                                        </div>
+                                        <div>
+                                            <p className="text-muted-foreground">Asal Sekolah</p>
+                                            <p>{registration.previousSchool}</p>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <p className="text-muted-foreground">Tanggal Daftar</p>
-                                        <p>{registration.registrationDate ? format(registration.registrationDate.toDate(), 'd MMMM yyyy, HH:mm', { locale: id }) : '-'}</p>
-                                    </div>
-                                     <div>
-                                        <p className="text-muted-foreground">Nama Lengkap</p>
-                                        <p className="font-semibold">{registration.fullName}</p>
-                                    </div>
-                                    <div>
-                                        <p className="text-muted-foreground">Asal Sekolah</p>
-                                        <p>{registration.previousSchool}</p>
-                                    </div>
+                                </div>
+                                <div>
+                                    <h3 className="flex items-center gap-2 font-semibold mb-4 text-lg">
+                                        <Download className="h-5 w-5"/>
+                                        Dokumen Terunggah
+                                    </h3>
+                                    {filesLoading ? (
+                                        <div className="space-y-2">
+                                            <Skeleton className="h-8 w-full" />
+                                            <Skeleton className="h-8 w-full" />
+                                            <Skeleton className="h-8 w-full" />
+                                        </div>
+                                    ) : uploadedFiles ? (
+                                        <ul className="space-y-2 text-sm">
+                                            {uploadedFiles.kkUrl && <FileItem label="Kartu Keluarga" url={uploadedFiles.kkUrl} />}
+                                            {uploadedFiles.aktaUrl && <FileItem label="Akta Kelahiran" url={uploadedFiles.aktaUrl} />}
+                                            {uploadedFiles.ijazahUrl ? <FileItem label="Ijazah/SKL" url={uploadedFiles.ijazahUrl} /> : <p className="text-muted-foreground text-xs">Ijazah/SKL tidak diunggah.</p>}
+                                        </ul>
+                                    ) : (
+                                        <p className="text-muted-foreground text-sm">Tidak ada dokumen yang diunggah.</p>
+                                    )}
                                 </div>
                             </div>
                         </CardContent>
@@ -138,5 +164,18 @@ export default function RegistrationStatusPage() {
             </main>
             <Footer />
         </div>
+    )
+}
+
+function FileItem({ label, url }: { label: string, url: string }) {
+    return (
+        <li className="flex items-center justify-between">
+            <span className="font-medium">{label}</span>
+            <Button size="sm" variant="ghost" asChild>
+                <a href={url} target="_blank" rel="noopener noreferrer">
+                    Lihat File
+                </a>
+            </Button>
+        </li>
     )
 }

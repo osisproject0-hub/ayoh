@@ -16,12 +16,23 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Check, Send, Clipboard } from 'lucide-react';
+import { Check, Send, Clipboard, Upload, FileText, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { db, storage } from '@/lib/firebase';
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { useRouter } from 'next/navigation';
+
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+const ACCEPTED_FILE_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/jpg'];
+
+const fileSchema = z.any()
+  .refine((file) => file?.size <= MAX_FILE_SIZE, `Ukuran file maksimal 5MB.`)
+  .refine(
+    (file) => ACCEPTED_FILE_TYPES.includes(file?.type),
+    "Format file tidak valid. Hanya .jpg, .jpeg, .png dan .pdf yang diterima."
+  );
 
 const stepSchemas = [
   z.object({
@@ -44,9 +55,18 @@ const stepSchemas = [
     majorChoice1: z.string().min(1, 'Pilihan jurusan 1 harus dipilih'),
     majorChoice2: z.string().min(1, 'Pilihan jurusan 2 harus dipilih'),
   }),
+  z.object({
+    docIjazah: fileSchema.optional(),
+    docKK: fileSchema,
+    docAkta: fileSchema,
+  }),
 ];
 
-type FormData = z.infer<typeof stepSchemas[0]> & z.infer<typeof stepSchemas[1]> & z.infer<typeof stepSchemas[2]> & z.infer<typeof stepSchemas[3]>;
+type FormData = z.infer<typeof stepSchemas[0]> & 
+              z.infer<typeof stepSchemas[1]> & 
+              z.infer<typeof stepSchemas[2]> &
+              z.infer<typeof stepSchemas[3]> &
+              z.infer<typeof stepSchemas[4]>;
 
 const majors = [
   "Teknik Komputer dan Jaringan (TKJ)",
@@ -59,6 +79,7 @@ const steps = [
   { id: '02', name: 'Asal Sekolah', fields: ['previousSchool', 'graduationYear'] },
   { id: '03', name: 'Data Orang Tua', fields: ['parentName', 'parentJob', 'contact'] },
   { id: '04', name: 'Pilihan Jurusan', fields: ['majorChoice1', 'majorChoice2'] },
+  { id: '05', name: 'Unggah Dokumen', fields: ['docIjazah', 'docKK', 'docAkta'] },
 ];
 
 export default function PPDBPage() {
@@ -88,7 +109,7 @@ export default function PPDBPage() {
     }
   });
 
-  const { handleSubmit, trigger } = methods;
+  const { handleSubmit, trigger, control } = methods;
 
   const processForm = async (data: FormData) => {
     setIsSubmitting(true);
@@ -100,15 +121,50 @@ export default function PPDBPage() {
             contact: data.contact,
             registrationDate: serverTimestamp(),
             status: 'Menunggu Verifikasi',
-            formPayload: data,
+            formPayload: {
+              fullName: data.fullName,
+              gender: data.gender,
+              birthPlace: data.birthPlace,
+              birthDate: data.birthDate,
+              address: data.address,
+              previousSchool: data.previousSchool,
+              graduationYear: data.graduationYear,
+              parentName: data.parentName,
+              parentJob: data.parentJob,
+              contact: data.contact,
+              majorChoice1: data.majorChoice1,
+              majorChoice2: data.majorChoice2,
+            },
+            uploadedFiles: {},
         });
-        setSubmittedId(docRef.id);
+
+        const registrationId = docRef.id;
+
+        const uploadFile = async (file: File, fileType: string) => {
+          if(!file) return null;
+          const storageRef = ref(storage, `ppdb-documents/${registrationId}/${fileType}-${file.name}`);
+          const snapshot = await uploadBytes(storageRef, file);
+          return getDownloadURL(snapshot.ref);
+        }
+
+        const [ijazahUrl, kkUrl, aktaUrl] = await Promise.all([
+          uploadFile(data.docIjazah, 'ijazah'),
+          uploadFile(data.docKK, 'kk'),
+          uploadFile(data.docAkta, 'akta'),
+        ]);
+
+        await addDoc(collection(db, 'registrations', registrationId, 'uploadedFiles'), {
+          ijazahUrl, kkUrl, aktaUrl
+        });
+
+        setSubmittedId(registrationId);
+
     } catch (error) {
         console.error("Error submitting registration:", error);
         toast({
             variant: "destructive",
             title: "Gagal Mengirim Pendaftaran",
-            description: "Terjadi kesalahan. Silakan coba lagi.",
+            description: "Terjadi kesalahan saat mengunggah data atau file. Silakan coba lagi.",
         });
     } finally {
         setIsSubmitting(false);
@@ -284,6 +340,47 @@ export default function PPDBPage() {
                             )} />
                          </section>
                       )}
+                      {currentStep === 4 && (
+                        <section className="space-y-6">
+                            <div>
+                                <h3 className="font-medium text-lg">Unggah Dokumen</h3>
+                                <p className="text-sm text-muted-foreground">Unggah file dalam format PDF, JPG, atau PNG (maks. 5MB per file).</p>
+                            </div>
+                            <FormField
+                                control={control}
+                                name="docKK"
+                                render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Kartu Keluarga (KK) <span className="text-destructive">*</span></FormLabel>
+                                    <FormControl><Input type="file" onChange={(e) => field.onChange(e.target.files?.[0])} /></FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={control}
+                                name="docAkta"
+                                render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Akta Kelahiran <span className="text-destructive">*</span></FormLabel>
+                                    <FormControl><Input type="file" onChange={(e) => field.onChange(e.target.files?.[0])} /></FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                                )}
+                            />
+                             <FormField
+                                control={control}
+                                name="docIjazah"
+                                render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Ijazah/SKL SMP/MTs (jika sudah ada)</FormLabel>
+                                    <FormControl><Input type="file" onChange={(e) => field.onChange(e.target.files?.[0])} /></FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                                )}
+                            />
+                        </section>
+                      )}
                     </motion.div>
                   </AnimatePresence>
 
@@ -297,7 +394,7 @@ export default function PPDBPage() {
                       </Button>
                     ) : (
                       <Button type="submit" disabled={isSubmitting}>
-                        {isSubmitting ? 'Mengirim...' : <>Kirim Pendaftaran <Send className="ml-2 h-4 w-4"/></>}
+                        {isSubmitting ? <><Loader2 className="animate-spin mr-2"/> Mengirim...</> : <>Kirim Pendaftaran <Send className="ml-2 h-4 w-4"/></>}
                       </Button>
                     )}
                   </div>
@@ -311,5 +408,3 @@ export default function PPDBPage() {
     </div>
   );
 }
-
-    

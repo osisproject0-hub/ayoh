@@ -125,6 +125,16 @@
       },
       "required": ["title", "winnerName", "level", "date"]
     },
+     "UploadedFile": {
+      "title": "Uploaded File",
+      "description": "Represents a file uploaded by a user, e.g., for PPDB.",
+      "type": "object",
+      "properties": {
+        "ijazahUrl": { "type": "string", "format": "uri" },
+        "kkUrl": { "type": "string", "format": "uri" },
+        "aktaUrl": { "type": "string", "format": "uri" }
+      }
+    },
     "Registration": {
       "title": "Student Registration (PPDB)",
       "description": "Represents a new student registration form.",
@@ -136,7 +146,8 @@
         "contact": { "type": "string" },
         "registrationDate": { "type": "string", "format": "date-time" },
         "status": { "type": "string", "enum": ["Menunggu Verifikasi", "Berkas Diterima", "Verifikasi Ulang", "Lulus Seleksi", "Tidak Lulus Seleksi"] },
-        "formPayload": { "type": "object", "description": "Stores the complete form data as a JSON object" }
+        "formPayload": { "type": "object", "description": "Stores the complete form data as a JSON object" },
+        "uploadedFiles": { "$ref": "#/entities/UploadedFile" }
       },
       "required": ["fullName", "contact", "registrationDate", "status"]
     },
@@ -350,6 +361,10 @@
     "/registrations/{registrationId}": {
       "schema": { "$ref": "#/entities/Registration" },
       "description": "Collection for new student registrations (PPDB)."
+    },
+     "/registrations/{registrationId}/uploadedFiles/{fileId}": {
+      "schema": { "$ref": "#/entities/UploadedFile" },
+      "description": "Sub-collection for files uploaded during registration."
     },
     "/learningMaterials/{materialId}": {
       "schema": { "$ref": "#/entities/LearningMaterial" },

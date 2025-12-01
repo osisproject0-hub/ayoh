@@ -1,6 +1,6 @@
 "use client";
 import { useState } from 'react';
-import { Search, MoreHorizontal, CheckCircle, XCircle, Clock, Users, RefreshCw } from 'lucide-react';
+import { Search, MoreHorizontal, CheckCircle, XCircle, Clock, Users, RefreshCw, Eye } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -36,7 +36,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
+} from "@/components/ui/alert-dialog";
+import { useRouter } from 'next/navigation';
 
 type RegistrationWithId = Registration & { id: string };
 type Status = Registration['status'];
@@ -47,6 +48,7 @@ export default function PpdbAdminPage() {
   const [selectedRegistration, setSelectedRegistration] = useState<RegistrationWithId | null>(null);
   const [action, setAction] = useState<Status | null>(null);
   const { toast } = useToast();
+  const router = useRouter();
 
   const filteredRegistrations = registrations.filter(
     (reg) =>
@@ -163,8 +165,12 @@ export default function PpdbAdminPage() {
                                 </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                                <DropdownMenuLabel>Ubah Status</DropdownMenuLabel>
+                                <DropdownMenuItem onClick={() => router.push(`/admin/ppdb/${reg.id}`)}>
+                                    <Eye className="mr-2 h-4 w-4"/>
+                                    Lihat Detail
+                                </DropdownMenuItem>
                                 <DropdownMenuSeparator />
+                                <DropdownMenuLabel>Ubah Status</DropdownMenuLabel>
                                 {statusActions.map(status => (
                                     <DropdownMenuItem key={status} onClick={() => { setSelectedRegistration(reg); setAction(status); }}>
                                         {status === 'Lulus Seleksi' && <CheckCircle className="mr-2 h-4 w-4 text-green-500"/>}

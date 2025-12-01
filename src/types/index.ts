@@ -45,6 +45,13 @@ export interface Achievement {
     proofUrl: string;
 }
 
+export interface UploadedFile {
+    id: string;
+    ijazahUrl?: string;
+    kkUrl?: string;
+    aktaUrl?: string;
+}
+
 export interface Registration {
   id: string;
   fullName: string;
@@ -54,6 +61,7 @@ export interface Registration {
   registrationDate: Timestamp;
   status: 'Menunggu Verifikasi' | 'Berkas Diterima' | 'Verifikasi Ulang' | 'Lulus Seleksi' | 'Tidak Lulus Seleksi';
   formPayload: object;
+  uploadedFiles?: UploadedFile;
 }
 
 export interface LearningMaterial {
@@ -66,5 +74,3 @@ export interface LearningMaterial {
   createdAt: Timestamp;
   updatedAt?: Timestamp;
 }
-
-    
