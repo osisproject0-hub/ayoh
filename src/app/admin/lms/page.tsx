@@ -82,7 +82,7 @@ export default function LmsPage() {
                 description: "Materi belajar berhasil dihapus.",
             });
 
-        } catch (error) {
+        } catch (error: any) {
             console.error("Error deleting material:", error);
             // Handle case where file might not exist in storage but doc does
             if (error.code === 'storage/object-not-found') {

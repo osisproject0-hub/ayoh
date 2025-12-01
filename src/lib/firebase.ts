@@ -15,23 +15,19 @@ const firebaseConfig = {
 let app: FirebaseApp;
 let auth: Auth;
 let db: Firestore;
-let storage: any; // Use 'any' for storage to avoid type issues with getStorage() if needed
+let storage: any;
 
 function initializeFirebase() {
   if (!getApps().length) {
     app = initializeApp(firebaseConfig);
-    auth = getAuth(app);
-    db = getFirestore(app);
-    storage = getStorage(app);
   } else {
     app = getApp();
-    auth = getAuth(app);
-    db = getFirestore(app);
-    storage = getStorage(app);
   }
+  auth = getAuth(app);
+  db = getFirestore(app);
+  storage = getStorage(app);
 }
 
-// Initialize on module load
 initializeFirebase();
 
 // Export the initialized services directly

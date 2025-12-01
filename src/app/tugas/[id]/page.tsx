@@ -18,6 +18,7 @@ import { useToast } from '@/hooks/use-toast';
 import { storage, db } from '@/lib/firebase';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { collection, addDoc, serverTimestamp, query, where, getDocs, onSnapshot } from 'firebase/firestore';
+import { Input } from '@/components/ui/input';
 
 export default function DetailTugasPage() {
   const { id: assignmentId } = useParams();
@@ -76,6 +77,7 @@ export default function DetailTugasPage() {
       toast({ variant: 'destructive', title: 'File Belum Dipilih', description: 'Silakan pilih file tugas Anda untuk diunggah.' });
       return;
     }
+    if (!assignmentId) return;
 
     setIsSubmitting(true);
     try {
