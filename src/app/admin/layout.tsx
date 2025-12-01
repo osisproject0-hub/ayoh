@@ -1,6 +1,6 @@
 "use client";
 
-import React, { ReactNode } from 'react';
+import React, { ReactNode, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth';
@@ -43,10 +43,21 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
 
-  React.useEffect(() => {
-    if (!loading && !user) {
+  useEffect(() => {
+    if (loading) return; // Jangan lakukan apapun saat masih loading
+
+    // Jika tidak ada user, redirect ke login
+    if (!user) {
       router.push('/login');
+      return;
     }
+
+    // Jika user ada tapi bukan admin, redirect ke login
+    if (user.role !== 'admin') {
+      router.push('/login');
+      return;
+    }
+
   }, [user, loading, router]);
   
   const handleLogout = async () => {
@@ -59,7 +70,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     return name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
   };
 
-  if (loading || !user) {
+  // Tampilkan loading spinner jika sesi masih dimuat atau user tidak sesuai kriteria
+  if (loading || !user || user.role !== 'admin') {
     return (
         <div className="flex items-center justify-center h-screen bg-background">
             <div className="flex flex-col items-center gap-4">
@@ -70,25 +82,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     );
   }
 
-  if (user.role !== 'admin') {
-    return (
-        <div className="flex items-center justify-center h-screen bg-background text-foreground">
-            <Alert variant="destructive" className="max-w-md">
-              <Ban className="h-4 w-4" />
-              <AlertTitle>Akses Ditolak</AlertTitle>
-              <AlertDescription>
-                Anda tidak memiliki hak akses untuk membuka halaman ini. Silakan kembali atau hubungi administrator.
-              </AlertDescription>
-              <div className="mt-4 flex gap-4">
-                <Button onClick={() => router.push('/')} variant="outline">Kembali ke Homepage</Button>
-                <Button onClick={handleLogout}>Logout</Button>
-              </div>
-            </Alert>
-        </div>
-    );
-  }
-
-
+  // Jika semua pengecekan lolos, tampilkan layout admin
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
       <div className="hidden border-r bg-card md:block">
