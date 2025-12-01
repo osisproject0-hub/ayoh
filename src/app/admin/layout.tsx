@@ -4,7 +4,7 @@ import React, { ReactNode, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth';
-import { LayoutDashboard, Newspaper, Megaphone, LogOut, School, Settings, Ban, Users, BookOpen, Briefcase, UserPlus, ClipboardCheck, CalendarDays, Award } from 'lucide-react';
+import { LayoutDashboard, Newspaper, Megaphone, LogOut, School, Settings, Users, BookOpen, UserPlus, ClipboardCheck, CalendarDays, Award } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -18,7 +18,6 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { auth } from '@/lib/firebase';
 import { signOut } from 'firebase/auth';
 import { cn } from '@/lib/utils';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const navItems = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
@@ -29,7 +28,7 @@ const navItems = [
   { href: '/admin/ppdb', label: 'Pendaftar PPDB', icon: UserPlus },
   { href: '/admin/lms', label: 'Materi LMS', icon: BookOpen },
   { href: '/admin/assignments', label: 'Tugas', icon: ClipboardCheck },
-  { href: '/admin/portfolio', label: 'E-Portfolio', icon: Briefcase },
+  { href: '/admin/users', label: 'Users', icon: Users },
 ];
 
 const isActive = (pathname: string, href: string) => {
