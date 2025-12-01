@@ -52,7 +52,7 @@ export interface Registration {
   parentName: string;
   contact: string;
   registrationDate: Timestamp;
-  status: 'Pending' | 'Accepted' | 'Rejected';
+  status: 'Menunggu Verifikasi' | 'Berkas Diterima' | 'Verifikasi Ulang' | 'Lulus Seleksi' | 'Tidak Lulus Seleksi';
   formPayload: object;
 }
 
@@ -66,3 +66,5 @@ export interface LearningMaterial {
   createdAt: Timestamp;
   updatedAt?: Timestamp;
 }
+
+    

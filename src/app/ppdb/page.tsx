@@ -16,11 +16,12 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Check, Send } from 'lucide-react';
+import { Check, Send, Clipboard } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+import { useRouter } from 'next/navigation';
 
 const stepSchemas = [
   z.object({
@@ -63,8 +64,9 @@ const steps = [
 export default function PPDBPage() {
   const [currentStep, setCurrentStep] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submittedId, setSubmittedId] = useState<string | null>(null);
   const { toast } = useToast();
+  const router = useRouter();
 
   const methods = useForm<FormData>({
     resolver: zodResolver(stepSchemas[currentStep]),
@@ -91,16 +93,16 @@ export default function PPDBPage() {
   const processForm = async (data: FormData) => {
     setIsSubmitting(true);
     try {
-        await addDoc(collection(db, 'registrations'), {
+        const docRef = await addDoc(collection(db, 'registrations'), {
             fullName: data.fullName,
             previousSchool: data.previousSchool,
             parentName: data.parentName,
             contact: data.contact,
             registrationDate: serverTimestamp(),
-            status: 'Pending',
+            status: 'Menunggu Verifikasi',
             formPayload: data,
         });
-        setIsSubmitted(true);
+        setSubmittedId(docRef.id);
     } catch (error) {
         console.error("Error submitting registration:", error);
         toast({
@@ -129,7 +131,16 @@ export default function PPDBPage() {
     }
   };
 
-  if (isSubmitted) {
+  const copyToClipboard = () => {
+    if (!submittedId) return;
+    navigator.clipboard.writeText(submittedId);
+    toast({
+      title: "ID Pendaftaran Disalin",
+      description: "ID telah disalin ke clipboard.",
+    });
+  }
+
+  if (submittedId) {
     return (
         <div className="flex flex-col min-h-screen bg-background">
             <Header />
@@ -147,16 +158,28 @@ export default function PPDBPage() {
                                 </div>
                                 <CardTitle className="mt-4 text-2xl">Pendaftaran Berhasil Terkirim!</CardTitle>
                                 <CardDescription>
-                                    Terima kasih telah mendaftar di SMK LPPMRI 2 Kedungreja. Data Anda telah kami terima.
+                                    Terima kasih telah mendaftar. Simpan ID pendaftaran Anda untuk memeriksa status.
                                 </CardDescription>
                             </CardHeader>
                             <CardContent>
-                                <p className="text-muted-foreground text-sm">
-                                    Informasi selanjutnya mengenai status pendaftaran Anda akan kami umumkan melalui website ini atau akan kami hubungi melalui kontak yang telah Anda berikan.
+                                <Label htmlFor="registrationId">ID Pendaftaran Anda</Label>
+                                <div className="flex items-center gap-2 mt-2">
+                                    <Input id="registrationId" readOnly value={submittedId} className="font-mono text-center" />
+                                    <Button variant="outline" size="icon" onClick={copyToClipboard}>
+                                        <Clipboard className="h-4 w-4"/>
+                                    </Button>
+                                </div>
+                                <p className="text-muted-foreground text-xs mt-2">
+                                    Gunakan ID ini untuk melihat status pendaftaran Anda pada halaman status.
                                 </p>
-                                <Button asChild className="mt-6">
-                                    <Link href="/">Kembali ke Homepage</Link>
-                                </Button>
+                                <div className="mt-6 flex flex-col sm:flex-row gap-4 justify-center">
+                                    <Button asChild>
+                                        <Link href={`/ppdb/status/${submittedId}`}>Lihat Status Pendaftaran</Link>
+                                    </Button>
+                                    <Button asChild variant="secondary">
+                                      <Link href="/">Kembali ke Homepage</Link>
+                                    </Button>
+                                </div>
                             </CardContent>
                         </Card>
                     </motion.div>
@@ -288,3 +311,5 @@ export default function PPDBPage() {
     </div>
   );
 }
+
+    

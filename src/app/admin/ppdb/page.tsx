@@ -1,6 +1,6 @@
 "use client";
 import { useState } from 'react';
-import { Search, MoreHorizontal, CheckCircle, XCircle, Clock, Users } from 'lucide-react';
+import { Search, MoreHorizontal, CheckCircle, XCircle, Clock, Users, RefreshCw } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { useCollection } from '@/hooks/use-firestore';
 import { Registration } from '@/types';
@@ -39,12 +39,13 @@ import {
 } from "@/components/ui/alert-dialog"
 
 type RegistrationWithId = Registration & { id: string };
+type Status = Registration['status'];
 
 export default function PpdbAdminPage() {
   const { data: registrations, loading } = useCollection<RegistrationWithId>('registrations');
   const [filter, setFilter] = useState('');
   const [selectedRegistration, setSelectedRegistration] = useState<RegistrationWithId | null>(null);
-  const [action, setAction] = useState<'Accepted' | 'Rejected' | null>(null);
+  const [action, setAction] = useState<Status | null>(null);
   const { toast } = useToast();
 
   const filteredRegistrations = registrations.filter(
@@ -78,16 +79,21 @@ export default function PpdbAdminPage() {
     }
   };
 
-  const getStatusVariant = (status: 'Pending' | 'Accepted' | 'Rejected') => {
+  const getStatusVariant = (status: Status) => {
     switch (status) {
-      case 'Accepted':
+      case 'Lulus Seleksi':
         return 'default';
-      case 'Rejected':
+      case 'Tidak Lulus Seleksi':
         return 'destructive';
+      case 'Verifikasi Ulang':
+        return 'outline';
       default:
         return 'secondary';
     }
   };
+  
+  const statusActions: Status[] = ['Menunggu Verifikasi', 'Berkas Diterima', 'Verifikasi Ulang', 'Lulus Seleksi', 'Tidak Lulus Seleksi'];
+
 
   return (
     <>
@@ -157,15 +163,18 @@ export default function PpdbAdminPage() {
                                 </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                                <DropdownMenuLabel>Aksi</DropdownMenuLabel>
-                                <DropdownMenuItem onClick={() => { setSelectedRegistration(reg); setAction('Accepted'); }}>
-                                    <CheckCircle className="mr-2 h-4 w-4 text-green-500"/>
-                                    Terima
-                                </DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => { setSelectedRegistration(reg); setAction('Rejected'); }}>
-                                    <XCircle className="mr-2 h-4 w-4 text-red-500"/>
-                                    Tolak
-                                </DropdownMenuItem>
+                                <DropdownMenuLabel>Ubah Status</DropdownMenuLabel>
+                                <DropdownMenuSeparator />
+                                {statusActions.map(status => (
+                                    <DropdownMenuItem key={status} onClick={() => { setSelectedRegistration(reg); setAction(status); }}>
+                                        {status === 'Lulus Seleksi' && <CheckCircle className="mr-2 h-4 w-4 text-green-500"/>}
+                                        {status === 'Tidak Lulus Seleksi' && <XCircle className="mr-2 h-4 w-4 text-red-500"/>}
+                                        {status === 'Menunggu Verifikasi' && <Clock className="mr-2 h-4 w-4 text-yellow-500"/>}
+                                        {status === 'Berkas Diterima' && <Users className="mr-2 h-4 w-4 text-blue-500"/>}
+                                        {status === 'Verifikasi Ulang' && <RefreshCw className="mr-2 h-4 w-4 text-orange-500"/>}
+                                        {status}
+                                    </DropdownMenuItem>
+                                ))}
                             </DropdownMenuContent>
                         </DropdownMenu>
                     </TableCell>
@@ -201,3 +210,5 @@ export default function PpdbAdminPage() {
     </>
   );
 }
+
+    
