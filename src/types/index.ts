@@ -88,10 +88,18 @@ export interface Assignment {
   updatedAt?: Timestamp;
 }
 
+export interface UserProfile {
+    id: string;
+    displayName?: string;
+    email?: string;
+    photoURL?: string;
+}
+
 export interface AssignmentSubmission {
   id: string;
   assignmentId: string;
   studentId: string;
+  student?: UserProfile; // Added for convenience
   fileUrl: string;
   submittedAt: Timestamp;
   grade?: number;

@@ -43,6 +43,7 @@ import { deleteDoc, doc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
+import { useRouter } from 'next/navigation';
 
 export default function AssignmentsPage() {
     const { data: assignments, loading } = useCollection<Assignment>('assignments');
@@ -51,6 +52,7 @@ export default function AssignmentsPage() {
     const [selectedAssignment, setSelectedAssignment] = useState<Assignment | null>(null);
     const [assignmentToDelete, setAssignmentToDelete] = useState<Assignment | null>(null);
     const { toast } = useToast();
+    const router = useRouter();
 
     const handleAdd = () => {
         setSelectedAssignment(null);
@@ -72,6 +74,7 @@ export default function AssignmentsPage() {
 
         try {
             await deleteDoc(doc(db, 'assignments', assignmentToDelete.id));
+            // Note: Also delete submissions from subcollection if needed in production
 
             toast({
                 title: "Tugas Dihapus",
@@ -91,6 +94,9 @@ export default function AssignmentsPage() {
         }
     };
     
+    const handleViewSubmissions = (assignmentId: string) => {
+        router.push(`/admin/assignments/${assignmentId}/submissions`);
+    }
 
     return (
         <div className="space-y-6">
@@ -154,7 +160,7 @@ export default function AssignmentsPage() {
                                         <DropdownMenuContent align="end">
                                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
                                             <DropdownMenuItem onClick={() => handleEdit(item)}>Edit</DropdownMenuItem>
-                                            <DropdownMenuItem>Lihat Pengumpulan</DropdownMenuItem>
+                                            <DropdownMenuItem onClick={() => handleViewSubmissions(item.id)}>Lihat Pengumpulan</DropdownMenuItem>
                                             <DropdownMenuItem onClick={() => handleDeleteClick(item)} className="text-destructive">Hapus</DropdownMenuItem>
                                         </DropdownMenuContent>
                                     </DropdownMenu>
