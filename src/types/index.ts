@@ -89,19 +89,21 @@ export interface Assignment {
 }
 
 export interface UserProfile {
-    id: string;
+    uid: string; // Firebase Auth UID
+    id: string; // Document ID (usually same as uid)
     displayName?: string;
     email?: string;
     photoURL?: string;
+    role?: 'admin' | 'teacher' | 'student';
 }
 
 export interface AssignmentSubmission {
   id: string;
   assignmentId: string;
   studentId: string;
-  student?: UserProfile; // Added for convenience
+  student?: UserProfile;
   fileUrl: string;
   submittedAt: Timestamp;
-  grade?: number;
-  feedback?: string;
+  grade?: number | null;
+  feedback?: string | null;
 }
