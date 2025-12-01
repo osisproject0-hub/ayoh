@@ -132,10 +132,16 @@ export default function LoginPage() {
               />
             </div>
           </CardContent>
-          <CardFooter>
+          <CardFooter className="flex-col gap-4">
             <Button type="submit" className="w-full" disabled={isSubmitting}>
               {isSubmitting ? <><Loader2 className="animate-spin mr-2" /> Memproses...</> : <><LogIn className="mr-2 h-4 w-4" /> Masuk</>}
             </Button>
+            <div className="text-center text-sm">
+              Belum punya akun?{" "}
+              <Link href="/signup" className="underline text-primary">
+                Daftar di sini
+              </Link>
+            </div>
           </CardFooter>
         </form>
       </Card>
