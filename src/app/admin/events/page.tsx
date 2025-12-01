@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -41,7 +42,7 @@ import { Event } from '@/types';
 import { EventForm } from './event-form';
 import { useToast } from '@/hooks/use-toast';
 import { deleteDoc, doc } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { getFirebase } from '@/lib/firebase';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 
@@ -70,6 +71,7 @@ export default function EventsPage() {
 
     const handleDeleteConfirm = async () => {
         if (!eventToDelete) return;
+        const { db } = getFirebase();
 
         try {
             await deleteDoc(doc(db, 'events', eventToDelete.id));

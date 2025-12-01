@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -79,3 +80,4 @@ export function useDocument<T>(collectionName: string, docId: string) {
 
     return { data, loading };
 }
+

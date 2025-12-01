@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
@@ -15,7 +16,7 @@ import Link from 'next/link';
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
-import { storage, db } from '@/lib/firebase';
+import { getFirebase } from '@/lib/firebase';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { collection, addDoc, serverTimestamp, query, where, getDocs, onSnapshot } from 'firebase/firestore';
 import { Input } from '@/components/ui/input';
@@ -36,6 +37,7 @@ export default function DetailTugasPage() {
 
   useEffect(() => {
     if (user && assignment) {
+      const { db } = getFirebase();
       setIsCheckingSubmission(true);
       const submissionsRef = collection(db, `assignments/${assignment.id}/submissions`);
       const q = query(submissionsRef, where("studentId", "==", user.uid));
@@ -80,6 +82,7 @@ export default function DetailTugasPage() {
     if (!assignmentId) return;
 
     setIsSubmitting(true);
+    const { db, storage } = getFirebase();
     try {
       const storageRef = ref(storage, `assignment-submissions/${assignmentId}/${user.uid}/${file.name}`);
       const snapshot = await uploadBytes(storageRef, file);

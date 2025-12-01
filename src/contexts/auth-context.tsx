@@ -1,6 +1,7 @@
+
 "use client";
 
-import React, { createContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useState, useEffect, ReactNode, useContext } from 'react';
 import { User, onAuthStateChanged } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
 import { doc, getDoc, DocumentData } from 'firebase/firestore';
@@ -36,7 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             });
           } else {
             // User exists in Auth but not in Firestore 'users' collection.
-            // This could be a regular user without a specific role.
+            // This could be a new user from sign-up or an anomaly. Default to student.
             setUser({ ...firebaseUser, uid: firebaseUser.uid, role: 'student' });
           }
         } catch (error) {

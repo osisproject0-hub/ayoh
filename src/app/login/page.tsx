@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -5,7 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { School, LogIn, AlertTriangle, Loader2 } from 'lucide-react';
 import { signInWithEmailAndPassword } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { getFirebase } from '@/lib/firebase';
 import { useAuth } from '@/hooks/use-auth';
 
 import { Button } from "@/components/ui/button";
@@ -53,6 +54,7 @@ export default function LoginPage() {
     e.preventDefault();
     setIsSubmitting(true);
     setError(null);
+    const { auth } = getFirebase();
     try {
       // Sign in will trigger the onAuthStateChanged in AuthProvider,
       // which will then trigger the useEffect above to redirect.

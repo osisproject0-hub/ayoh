@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -20,7 +21,7 @@ import { Check, Send, Clipboard, Upload, FileText, Loader2 } from 'lucide-react'
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
-import { db, storage } from '@/lib/firebase';
+import { getFirebase } from '@/lib/firebase';
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { useRouter } from 'next/navigation';
 
@@ -113,6 +114,7 @@ export default function PPDBPage() {
 
   const processForm = async (data: FormData) => {
     setIsSubmitting(true);
+    const { db, storage } = getFirebase();
     try {
         const docRef = await addDoc(collection(db, 'registrations'), {
             fullName: data.fullName,
@@ -183,7 +185,7 @@ export default function PPDBPage() {
 
   const prevStep = () => {
     if (currentStep > 0) {
-      setCurrentStep(step => step - 1);
+      setCurrentStep(step => step + 1);
     }
   };
 

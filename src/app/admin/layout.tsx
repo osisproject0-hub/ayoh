@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { ReactNode, useEffect } from 'react';
@@ -15,7 +16,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { auth } from '@/lib/firebase';
+import { getFirebase } from '@/lib/firebase';
 import { signOut } from 'firebase/auth';
 import { cn } from '@/lib/utils';
 
@@ -51,6 +52,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   }, [user, loading, router]);
   
   const handleLogout = async () => {
+    const { auth } = getFirebase();
     await signOut(auth);
     router.push('/login');
   };
