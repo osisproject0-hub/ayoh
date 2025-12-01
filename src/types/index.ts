@@ -34,6 +34,7 @@ export interface Event {
 }
 
 export interface SchoolProfile {
+    id?: string;
     visi: string;
     misi: string;
     sejarah: string;
@@ -50,7 +51,7 @@ export interface Achievement {
 }
 
 export interface UploadedFile {
-    id: string;
+    id?: string;
     ijazahUrl?: string;
     kkUrl?: string;
     aktaUrl?: string;

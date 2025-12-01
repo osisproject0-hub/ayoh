@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { School, LogIn, AlertTriangle } from 'lucide-react';
+import { School, LogIn, AlertTriangle, Loader2 } from 'lucide-react';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useAuth } from '@/hooks/use-auth';
@@ -25,33 +25,33 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
 
   useEffect(() => {
-    if (user) {
+    if (!loading && user) {
         switch (user.role) {
             case 'admin':
-                router.push('/admin');
+                router.replace('/admin');
                 break;
             case 'teacher':
-                router.push('/teacher');
+                router.replace('/teacher');
                 break;
             case 'student':
-                router.push('/student');
+                router.replace('/student');
                 break;
             default:
-                router.push('/'); // Fallback to homepage
+                router.replace('/'); // Fallback to homepage
                 break;
         }
     }
-  }, [user, router]);
+  }, [user, loading, router]);
 
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
+    setIsSubmitting(true);
     setError(null);
     try {
       // Sign in will trigger the onAuthStateChanged in AuthProvider,
@@ -73,15 +73,15 @@ export default function LoginPage() {
           console.error(err);
           break;
       }
-      setLoading(false);
+      setIsSubmitting(false);
     }
   };
   
-  if (user) {
+  if (loading || user) {
       return (
         <div className="flex items-center justify-center min-h-screen bg-secondary/50">
             <div className="flex flex-col items-center gap-4">
-                <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-primary"></div>
+                <Loader2 className="animate-spin h-12 w-12 text-primary"/>
                 <p className="text-muted-foreground">Mengalihkan ke dasbor Anda...</p>
             </div>
         </div>
@@ -116,7 +116,7 @@ export default function LoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                disabled={loading}
+                disabled={isSubmitting}
               />
             </div>
             <div className="space-y-2">
@@ -128,13 +128,13 @@ export default function LoginPage() {
                 placeholder="********"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                disabled={loading}
+                disabled={isSubmitting}
               />
             </div>
           </CardContent>
           <CardFooter>
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? 'Memproses...' : <><LogIn className="mr-2 h-4 w-4" /> Masuk</>}
+            <Button type="submit" className="w-full" disabled={isSubmitting}>
+              {isSubmitting ? <><Loader2 className="animate-spin mr-2" /> Memproses...</> : <><LogIn className="mr-2 h-4 w-4" /> Masuk</>}
             </Button>
           </CardFooter>
         </form>
