@@ -4,7 +4,7 @@ import React, { ReactNode, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth';
-import { LayoutDashboard, Newspaper, Megaphone, LogOut, School, Settings, Users, BookOpen, UserPlus, ClipboardCheck, CalendarDays, Award } from 'lucide-react';
+import { LayoutDashboard, Newspaper, Megaphone, LogOut, School, Settings, Users, UserPlus, CalendarDays, Award } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -26,8 +26,8 @@ const navItems = [
   { href: '/admin/events', label: 'Event', icon: CalendarDays },
   { href: '/admin/achievements', label: 'Prestasi', icon: Award },
   { href: '/admin/ppdb', label: 'Pendaftar PPDB', icon: UserPlus },
-  { href: '/admin/lms', label: 'Materi LMS', icon: BookOpen },
-  { href: '/admin/assignments', label: 'Tugas', icon: ClipboardCheck },
+  { href: '/admin/lms', label: 'Materi (Global)', icon: Newspaper },
+  { href: '/admin/assignments', label: 'Tugas (Global)', icon: Newspaper },
   { href: '/admin/users', label: 'Users', icon: Users },
 ];
 
@@ -45,18 +45,9 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (loading) return; 
-
-    if (!user) {
+    if (!loading && (!user || user.role !== 'admin')) {
       router.push('/login');
-      return;
     }
-    
-    if (user.role !== 'admin') {
-      router.push('/login');
-      return;
-    }
-
   }, [user, loading, router]);
   
   const handleLogout = async () => {
@@ -74,7 +65,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         <div className="flex items-center justify-center h-screen bg-background">
             <div className="flex flex-col items-center gap-4">
                 <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-primary"></div>
-                <p className="text-muted-foreground">Memuat sesi admin...</p>
+                <p className="text-muted-foreground">Memverifikasi akses admin...</p>
             </div>
         </div>
     );
@@ -87,7 +78,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
             <Link href="/" className="flex items-center gap-2 font-semibold font-headline text-primary">
               <School className="h-6 w-6" />
-              <span>SMK LPPMRI 2</span>
+              <span>Admin Panel</span>
             </Link>
           </div>
           <div className="flex-1">

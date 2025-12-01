@@ -1,11 +1,15 @@
+
+"use client";
+
 import Link from 'next/link';
-import { School, Menu } from 'lucide-react';
+import { School, Menu, LayoutDashboard } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
   SheetContent,
   SheetTrigger,
 } from "@/components/ui/sheet"
+import { useAuth } from '@/hooks/use-auth';
 
 const navLinks = [
     { href: "/#profil", label: "Profil" },
@@ -18,6 +22,22 @@ const navLinks = [
 ];
 
 export function Header() {
+  const { user } = useAuth();
+
+  const getDashboardLink = () => {
+    if (!user) return "/login";
+    switch (user.role) {
+      case 'admin':
+        return '/admin';
+      case 'teacher':
+        return '/teacher';
+      case 'student':
+        return '/student';
+      default:
+        return '/';
+    }
+  }
+
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 items-center">
@@ -34,7 +54,14 @@ export function Header() {
         </nav>
         <div className="flex items-center gap-4 ml-auto">
           <Button asChild>
-            <Link href="/login">Admin Login</Link>
+            {user ? (
+                <Link href={getDashboardLink()}>
+                    <LayoutDashboard className="mr-2 h-4 w-4"/>
+                    Dasbor Saya
+                </Link>
+            ) : (
+                <Link href="/login">Login</Link>
+            )}
           </Button>
           <div className="md:hidden">
             <Sheet>

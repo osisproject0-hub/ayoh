@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { School, LogIn, AlertTriangle } from 'lucide-react';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
+import { useAuth } from '@/hooks/use-auth';
 
 import { Button } from "@/components/ui/button";
 import {
@@ -26,14 +27,36 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const { user } = useAuth();
+
+  useEffect(() => {
+    if (user) {
+        switch (user.role) {
+            case 'admin':
+                router.push('/admin');
+                break;
+            case 'teacher':
+                router.push('/teacher');
+                break;
+            case 'student':
+                router.push('/student');
+                break;
+            default:
+                router.push('/'); // Fallback to homepage
+                break;
+        }
+    }
+  }, [user, router]);
+
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
     try {
+      // Sign in will trigger the onAuthStateChanged in AuthProvider,
+      // which will then trigger the useEffect above to redirect.
       await signInWithEmailAndPassword(auth, email, password);
-      router.push('/admin');
     } catch (err: any) {
       switch (err.code) {
         case 'auth/user-not-found':
@@ -50,10 +73,20 @@ export default function LoginPage() {
           console.error(err);
           break;
       }
-    } finally {
       setLoading(false);
     }
   };
+  
+  if (user) {
+      return (
+        <div className="flex items-center justify-center min-h-screen bg-secondary/50">
+            <div className="flex flex-col items-center gap-4">
+                <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-primary"></div>
+                <p className="text-muted-foreground">Mengalihkan ke dasbor Anda...</p>
+            </div>
+        </div>
+      )
+  }
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-secondary/50">
@@ -62,8 +95,8 @@ export default function LoginPage() {
           <Link href="/" className="inline-block mx-auto mb-4">
             <School className="h-12 w-12 text-primary" />
           </Link>
-          <CardTitle className="text-2xl font-headline">Admin Login</CardTitle>
-          <CardDescription>Masuk ke dashboard admin SMK LPPMRI 2.</CardDescription>
+          <CardTitle className="text-2xl font-headline">Portal Login</CardTitle>
+          <CardDescription>Masuk ke akun Anda (Admin/Guru/Siswa).</CardDescription>
         </CardHeader>
         <form onSubmit={handleLogin}>
           <CardContent className="space-y-4">
@@ -79,7 +112,7 @@ export default function LoginPage() {
               <Input
                 id="email"
                 type="email"
-                placeholder="admin@example.com"
+                placeholder="email@example.com"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
