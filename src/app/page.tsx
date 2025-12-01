@@ -241,7 +241,7 @@ export default function Home() {
                         achievements.map(achievement => (
                             <div key={achievement.id} className="relative aspect-square group overflow-hidden rounded-lg">
                                 <Image 
-                                    src={achievement.proofUrl || 'https://picsum.photos/seed/achieve/300/300'} 
+                                    src={achievement.proofUrl} 
                                     alt={achievement.title}
                                     fill
                                     className="object-cover transition-transform duration-300 group-hover:scale-110"
