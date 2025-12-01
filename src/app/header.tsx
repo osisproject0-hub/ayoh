@@ -11,6 +11,7 @@ const navLinks = [
     { href: "/#profil", label: "Profil" },
     { href: "/#berita", label: "Berita" },
     { href: "/materi", label: "Materi" },
+    { href: "/tugas", label: "Tugas" },
     { href: "/ppdb", label: "PPDB" },
     { href: "/ppdb/status", label: "Status PPDB" },
     { href: "/#kontak", label: "Kontak" },
@@ -26,7 +27,7 @@ export function Header() {
         </Link>
         <nav className="hidden md:flex items-center gap-6 text-sm flex-1">
             {navLinks.map(link => (
-                <Link key={link.href} href={link.href} className="transition-colors hover:text-foreground/80 text-foreground/60">
+                <Link key={link.href} href={link.href} className="transition-colors hover:text-foreground/80 text-muted-foreground">
                     {link.label}
                 </Link>
             ))}
