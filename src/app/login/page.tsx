@@ -35,10 +35,20 @@ export default function LoginPage() {
       await signInWithEmailAndPassword(auth, email, password);
       router.push('/admin');
     } catch (err: any) {
-      if (err.code === 'auth/invalid-credential') {
-        setError('Email atau password salah. Silakan coba lagi.');
-      } else {
-        setError('Terjadi kesalahan saat login. Silakan coba lagi nanti.');
+      switch (err.code) {
+        case 'auth/user-not-found':
+          setError('Email tidak terdaftar.');
+          break;
+        case 'auth/wrong-password':
+          setError('Password yang Anda masukkan salah.');
+          break;
+        case 'auth/invalid-credential':
+           setError('Email atau password salah. Silakan coba lagi.');
+           break;
+        default:
+          setError('Terjadi kesalahan saat login. Silakan coba lagi nanti.');
+          console.error(err);
+          break;
       }
     } finally {
       setLoading(false);

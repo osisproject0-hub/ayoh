@@ -24,18 +24,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (firebaseUser) {
         const userDocRef = doc(db, "users", firebaseUser.uid);
-        const userDocSnap = await getDoc(userDocRef);
+        try {
+          const userDocSnap = await getDoc(userDocRef);
 
-        if (userDocSnap.exists()) {
-          const userProfileData = userDocSnap.data() as DocumentData;
-          setUser({
-            ...firebaseUser,
-            role: userProfileData.role,
-          });
-        } else {
-          // User exists in Auth but not in Firestore users collection
-          // Handle as a regular user without a specific role
-          setUser(firebaseUser);
+          if (userDocSnap.exists()) {
+            const userProfileData = userDocSnap.data() as DocumentData;
+            setUser({
+              ...firebaseUser,
+              uid: firebaseUser.uid, // ensure uid is passed
+              role: userProfileData.role,
+            });
+          } else {
+            // User exists in Auth but not in Firestore 'users' collection.
+            // This could be a regular user without a specific role.
+            setUser({ ...firebaseUser, uid: firebaseUser.uid });
+          }
+        } catch (error) {
+            console.error("Error fetching user role:", error);
+            // If there's an error fetching the role, treat as a regular user
+            setUser({ ...firebaseUser, uid: firebaseUser.uid });
         }
       } else {
         setUser(null);
