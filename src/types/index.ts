@@ -7,6 +7,7 @@ export interface NewsArticle {
   imageUrl: string;
   authorId?: string;
   createdAt: Timestamp;
+  updatedAt?: Timestamp;
   status: 'Published' | 'Draft';
 }
 
@@ -16,6 +17,7 @@ export interface Announcement {
   content: string;
   authorId?: string;
   createdAt: Timestamp;
+  updatedAt?: Timestamp;
   status: 'Active' | 'Archived';
 }
 
@@ -71,6 +73,17 @@ export interface LearningMaterial {
   title: string;
   fileUrl: string;
   uploaderId: string;
+  createdAt: Timestamp;
+  updatedAt?: Timestamp;
+}
+
+export interface Assignment {
+  id: string;
+  title: string;
+  description: string;
+  subject: string;
+  creatorId: string;
+  dueDate: Timestamp;
   createdAt: Timestamp;
   updatedAt?: Timestamp;
 }

@@ -4,7 +4,7 @@ import React, { ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth';
-import { LayoutDashboard, Newspaper, Megaphone, LogOut, School, Settings, Ban, Users, BookOpen, Briefcase, UserPlus } from 'lucide-react';
+import { LayoutDashboard, Newspaper, Megaphone, LogOut, School, Settings, Ban, Users, BookOpen, Briefcase, UserPlus, ClipboardCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -26,6 +26,7 @@ const navItems = [
   { href: '/admin/announcements', label: 'Pengumuman', icon: Megaphone },
   { href: '/admin/ppdb', label: 'Pendaftar PPDB', icon: UserPlus },
   { href: '/admin/lms', label: 'Materi LMS', icon: BookOpen },
+  { href: '/admin/assignments', label: 'Tugas', icon: ClipboardCheck },
   { href: '/admin/portfolio', label: 'E-Portfolio', icon: Briefcase },
 ];
 
