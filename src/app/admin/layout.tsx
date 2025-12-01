@@ -4,7 +4,7 @@ import React, { ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth';
-import { LayoutDashboard, Newspaper, Megaphone, LogOut, School, Settings } from 'lucide-react';
+import { LayoutDashboard, Newspaper, Megaphone, LogOut, School, Settings, Ban } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -18,6 +18,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { auth } from '@/lib/firebase';
 import { signOut } from 'firebase/auth';
 import { cn } from '@/lib/utils';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const navItems = [
   { href: '/admin', icon: LayoutDashboard, label: 'Dashboard' },
@@ -41,6 +42,11 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     router.push('/login');
   };
 
+  const getInitials = (email: string | null | undefined) => {
+    if (!email) return '';
+    return email.charAt(0).toUpperCase();
+  };
+
   if (loading || !user) {
     return (
         <div className="flex items-center justify-center h-screen bg-background">
@@ -51,6 +57,26 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         </div>
     );
   }
+
+  // Role-based access control
+  if (user.role !== 'admin') {
+    return (
+        <div className="flex items-center justify-center h-screen bg-background text-foreground">
+            <Alert variant="destructive" className="max-w-md">
+              <Ban className="h-4 w-4" />
+              <AlertTitle>Akses Ditolak</AlertTitle>
+              <AlertDescription>
+                Anda tidak memiliki hak akses untuk membuka halaman ini. Silakan kembali atau hubungi administrator.
+              </AlertDescription>
+              <div className="mt-4 flex gap-4">
+                <Button onClick={() => router.push('/')} variant="outline">Kembali ke Homepage</Button>
+                <Button onClick={handleLogout}>Logout</Button>
+              </div>
+            </Alert>
+        </div>
+    );
+  }
+
 
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
@@ -90,14 +116,14 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             <DropdownMenuTrigger asChild>
               <Button variant="secondary" size="icon" className="rounded-full">
                 <Avatar>
-                    <AvatarImage src={user.photoURL || undefined} />
-                    <AvatarFallback>{user.email?.[0].toUpperCase()}</AvatarFallback>
+                    <AvatarImage src={user.photoURL || undefined} alt={user.displayName || user.email || 'Admin'}/>
+                    <AvatarFallback>{getInitials(user.displayName || user.email)}</AvatarFallback>
                 </Avatar>
                 <span className="sr-only">Toggle user menu</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuLabel>{user.email}</DropdownMenuLabel>
+              <DropdownMenuLabel>{user.displayName || user.email}</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem>
                 <Settings className="mr-2 h-4 w-4" />
