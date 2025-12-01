@@ -6,7 +6,7 @@ import { Newspaper, Building, ChevronRight, CalendarDays, Award, Target } from '
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Header } from '@/components/header';
+import { Header } from '@/app/header';
 import { Footer } from '@/components/footer';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { useCollection, useDocument } from '@/hooks/use-firestore';
@@ -28,15 +28,16 @@ const sectionVariants = {
 };
 
 export default function Home() {
-  const { data: news, loading: newsLoading } = useCollection<NewsArticle>('news', ['createdAt', 'desc'], 3);
-  const { data: events, loading: eventsLoading } = useCollection<Event>('events', ['startDate', 'asc'], 2);
+  const { data: news, loading: newsLoading } = useCollection<NewsArticle>('news', ['createdAt', 'desc'], 5);
+  const { data: allEvents, loading: eventsLoading } = useCollection<Event>('events', ['startDate', 'asc']);
   const { data: achievements, loading: achievementsLoading } = useCollection<Achievement>('achievements', ['date', 'desc'], 6);
   const { data: profile, loading: profileLoading } = useDocument<SchoolProfile>('schoolProfile', 'main');
 
   const heroImage = PlaceHolderImages.find(p => p.id === 'hero-background');
   const schoolBuildingImage = PlaceHolderImages.find(p => p.id === 'school-building');
 
-  const displayedNews = news.filter(n => n.status === 'Published');
+  const displayedNews = news.filter(n => n.status === 'Published').slice(0, 3);
+  const upcomingEvents = allEvents.filter(e => e.startDate.toDate() >= new Date()).slice(0, 2);
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -61,7 +62,7 @@ export default function Home() {
             <h1 className="text-4xl md:text-6xl font-extrabold font-headline tracking-tight">Selamat Datang di SMK LPPMRI 2 KEDUNGREJA</h1>
             <p className="text-lg md:text-xl max-w-3xl mx-auto text-primary-foreground/80">Membentuk Generasi Kompeten, Berkarakter, dan Siap Bersaing di Dunia Global.</p>
             <Button size="lg" asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
-              <Link href="/#profil">Jelajahi Lebih Lanjut <ChevronRight className="ml-2 h-5 w-5" /></Link>
+              <Link href="/ppdb">Daftar Sekarang <ChevronRight className="ml-2 h-5 w-5" /></Link>
             </Button>
           </motion.div>
         </section>
@@ -139,36 +140,38 @@ export default function Home() {
                         </CardContent>
                     </Card>
                 ))
-              ) : displayedNews.map((item) => (
-                <Card key={item.id} className="overflow-hidden group flex flex-col">
-                  <Link href={`/news/${item.id}`} className="flex-grow flex flex-col">
-                    <div className="aspect-video overflow-hidden">
-                      {item.imageUrl && <Image
-                        src={item.imageUrl}
-                        alt={item.title}
-                        width={600}
-                        height={400}
-                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      />}
-                    </div>
-                    <CardHeader className="flex-grow">
-                      <CardTitle className="text-lg font-headline leading-snug">{item.title}</CardTitle>
-                    </CardHeader>
-                  </Link>
-                  <CardContent>
-                    <Button variant="link" asChild className="p-0 text-primary">
-                        <Link href={`/news/${item.id}`}>
-                            Baca Selengkapnya <ChevronRight className="ml-1 h-4 w-4" />
-                        </Link>
-                    </Button>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-            <div className="text-center mt-12">
-              <Button asChild>
-                <Link href="/news">Lihat Semua Berita</Link>
-              </Button>
+              ) : displayedNews.length > 0 ? (
+                 displayedNews.map((item) => (
+                    <Card key={item.id} className="overflow-hidden group flex flex-col">
+                      <Link href={`/news/${item.id}`} className="flex-grow flex flex-col">
+                        <div className="aspect-video overflow-hidden">
+                          {item.imageUrl && <Image
+                            src={item.imageUrl}
+                            alt={item.title}
+                            width={600}
+                            height={400}
+                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          />}
+                        </div>
+                        <CardHeader className="flex-grow">
+                          <CardTitle className="text-lg font-headline leading-snug">{item.title}</CardTitle>
+                        </CardHeader>
+                      </Link>
+                      <CardContent>
+                        <Button variant="link" asChild className="p-0 text-primary">
+                            <Link href={`/news/${item.id}`}>
+                                Baca Selengkapnya <ChevronRight className="ml-1 h-4 w-4" />
+                            </Link>
+                        </Button>
+                      </CardContent>
+                    </Card>
+                ))
+              ) : (
+                <div className="md:col-span-3 text-center py-10 border border-dashed rounded-lg">
+                    <h3 className="text-lg font-medium">Belum Ada Berita</h3>
+                    <p className="text-muted-foreground text-sm mt-1">Belum ada berita yang dipublikasikan. Silakan periksa kembali nanti.</p>
+                </div>
+              )}
             </div>
           </div>
         </motion.section>
@@ -192,9 +195,9 @@ export default function Home() {
                             <Skeleton className="h-24 w-full" />
                             <Skeleton className="h-24 w-full" />
                         </div>
-                    ) : events.length > 0 ? (
+                    ) : upcomingEvents.length > 0 ? (
                         <ul className="space-y-6">
-                            {events.map(event => (
+                            {upcomingEvents.map(event => (
                                 <li key={event.id} className="flex items-center gap-6 p-4 border rounded-lg shadow-sm hover:shadow-md transition-shadow">
                                     <div className="flex flex-col items-center justify-center bg-primary text-primary-foreground rounded-md p-4 w-24 text-center">
                                         <span className="text-3xl font-bold">{format(event.startDate.toDate(), 'd')}</span>
@@ -205,7 +208,7 @@ export default function Home() {
                                         <p className="text-sm text-muted-foreground line-clamp-2">{event.description}</p>
                                         <p className="text-xs text-muted-foreground mt-1">Lokasi: {event.location}</p>
                                     </div>
-                                    <Button variant="outline" size="sm">Lihat Detail</Button>
+                                    <Button variant="outline" size="sm" disabled>Lihat Detail</Button>
                                 </li>
                             ))}
                         </ul>

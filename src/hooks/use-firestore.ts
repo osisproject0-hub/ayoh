@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { collection, onSnapshot, query, orderBy, Query, doc, getDoc, DocumentReference, where, limit, Timestamp } from 'firebase/firestore';
+import { collection, onSnapshot, query, orderBy, Query, doc, onSnapshot as onDocSnapshot, DocumentReference, where, limit, Timestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 
 
@@ -13,20 +13,8 @@ export function useCollection<T>(collectionName: string, initialOrderBy?: [strin
     let q: Query;
     const collRef = collection(db, collectionName);
     
-    let effectiveOrderBy = initialOrderBy;
-
-    // Default sorting for specific collections if not provided
-    if (!effectiveOrderBy) {
-        if (collectionName === 'news' || collectionName === 'announcements' || collectionName === 'learningMaterials') {
-            effectiveOrderBy = ['createdAt', 'desc'];
-        }
-    }
-
-    if (collectionName === 'events') {
-        // Special case for events: only show upcoming events on public pages
-        q = query(collRef, where('startDate', '>=', Timestamp.now()), orderBy('startDate', 'asc'));
-    } else if (effectiveOrderBy) {
-        q = query(collRef, orderBy(effectiveOrderBy[0], effectiveOrderBy[1]));
+    if (initialOrderBy) {
+        q = query(collRef, orderBy(initialOrderBy[0], initialOrderBy[1]));
     } else {
         q = query(collRef);
     }
@@ -67,12 +55,13 @@ export function useDocument<T>(collectionName: string, docId: string) {
     useEffect(() => {
         if (!docId) {
             setLoading(false);
+            setData(null);
             return;
         };
 
         const docRef = doc(db, collectionName, docId) as DocumentReference<T>;
         
-        const unsubscribe = onSnapshot(docRef, (doc) => {
+        const unsubscribe = onDocSnapshot(docRef, (doc) => {
             if (doc.exists()) {
                 setData({ id: doc.id, ...doc.data() } as T);
             } else {
