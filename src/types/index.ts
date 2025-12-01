@@ -87,3 +87,13 @@ export interface Assignment {
   createdAt: Timestamp;
   updatedAt?: Timestamp;
 }
+
+export interface AssignmentSubmission {
+  id: string;
+  assignmentId: string;
+  studentId: string;
+  fileUrl: string;
+  submittedAt: Timestamp;
+  grade?: number;
+  feedback?: string;
+}

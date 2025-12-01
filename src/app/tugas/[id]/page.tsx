@@ -1,24 +1,112 @@
 'use client';
 
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useDocument } from '@/hooks/use-firestore';
-import { Assignment } from '@/types';
+import { Assignment, AssignmentSubmission } from '@/types';
 import { Header } from '@/app/header';
 import { Footer } from '@/components/footer';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { AlertCircle, Calendar, Upload, FileText, CheckCircle } from 'lucide-react';
+import { AlertCircle, Calendar, Upload, FileText, CheckCircle, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 import Link from 'next/link';
+import React, { useState, useEffect } from 'react';
+import { useAuth } from '@/hooks/use-auth';
+import { useToast } from '@/hooks/use-toast';
+import { storage, db } from '@/lib/firebase';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { collection, addDoc, serverTimestamp, query, where, getDocs } from 'firebase/firestore';
 
 export default function DetailTugasPage() {
   const { id: assignmentId } = useParams();
-  const { data: assignment, loading } = useDocument<Assignment>('assignments', assignmentId as string);
+  const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
+  const { data: assignment, loading: assignmentLoading } = useDocument<Assignment>('assignments', assignmentId as string);
+  const { toast } = useToast();
 
-  // Placeholder state, to be implemented
-  const isSubmitted = false; 
+  const [file, setFile] = useState<File | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submission, setSubmission] = useState<AssignmentSubmission | null>(null);
+  const [isCheckingSubmission, setIsCheckingSubmission] = useState(true);
+
+  const loading = authLoading || assignmentLoading || isCheckingSubmission;
+
+  useEffect(() => {
+    const checkSubmission = async () => {
+      if (user && assignment) {
+        setIsCheckingSubmission(true);
+        const submissionsRef = collection(db, `assignments/${assignment.id}/submissions`);
+        const q = query(submissionsRef, where("studentId", "==", user.uid));
+        const querySnapshot = await getDocs(q);
+        if (!querySnapshot.empty) {
+          const submissionDoc = querySnapshot.docs[0];
+          setSubmission({ id: submissionDoc.id, ...submissionDoc.data() } as AssignmentSubmission);
+        } else {
+          setSubmission(null);
+        }
+        setIsCheckingSubmission(false);
+      } else if (!authLoading && !user) {
+        // If user is not logged in, no need to check submission
+        setIsCheckingSubmission(false);
+      }
+    };
+
+    checkSubmission();
+  }, [user, assignment, authLoading]);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      setFile(e.target.files[0]);
+    }
+  };
+
+  const handleSubmission = async () => {
+    if (!user) {
+      toast({ variant: 'destructive', title: 'Anda Belum Login', description: 'Silakan login terlebih dahulu untuk mengumpulkan tugas.' });
+      router.push('/login');
+      return;
+    }
+    if (!file) {
+      toast({ variant: 'destructive', title: 'File Belum Dipilih', description: 'Silakan pilih file tugas Anda untuk diunggah.' });
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const storageRef = ref(storage, `assignment-submissions/${assignmentId}/${user.uid}/${file.name}`);
+      const snapshot = await uploadBytes(storageRef, file);
+      const fileUrl = await getDownloadURL(snapshot.ref);
+
+      const submissionsRef = collection(db, `assignments/${assignmentId}/submissions`);
+      const newSubmissionDoc = await addDoc(submissionsRef, {
+        assignmentId: assignmentId,
+        studentId: user.uid,
+        fileUrl: fileUrl,
+        submittedAt: serverTimestamp(),
+        grade: null,
+        feedback: null,
+      });
+
+      setSubmission({
+          id: newSubmissionDoc.id,
+          assignmentId: assignmentId as string,
+          studentId: user.uid,
+          fileUrl: fileUrl,
+          submittedAt: serverTimestamp(),
+      });
+
+      toast({ title: 'Tugas Berhasil Dikumpulkan', description: 'Tugas Anda telah berhasil diunggah dan diserahkan.' });
+
+    } catch (error) {
+      console.error('Error submitting assignment:', error);
+      toast({ variant: 'destructive', title: 'Gagal Mengumpulkan', description: 'Terjadi kesalahan. Silakan coba lagi.' });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
 
   if (loading) {
     return (
@@ -76,7 +164,7 @@ export default function DetailTugasPage() {
                     <Calendar className="h-4 w-4" />
                     <span>Batas Waktu: {format(dueDate, 'd MMMM yyyy, HH:mm', { locale: id })}</span>
                 </div>
-                {isOverdue && !isSubmitted && <span className="text-red-500 font-medium">(Terlambat)</span>}
+                {isOverdue && !submission && <span className="text-red-500 font-medium">(Terlambat)</span>}
               </div>
             </CardHeader>
             <CardContent>
@@ -96,13 +184,13 @@ export default function DetailTugasPage() {
                     <Upload className="h-5 w-5" />
                     Pengumpulan Tugas
                   </h3>
-                  {isSubmitted ? (
+                  {submission ? (
                      <div className="border-l-4 border-green-500 bg-green-50 p-4 rounded-r-lg">
                         <div className="flex items-center gap-3">
                             <CheckCircle className="h-6 w-6 text-green-600"/>
                             <div>
                                 <p className="font-semibold text-green-800">Tugas Sudah Dikumpulkan</p>
-                                <p className="text-sm text-green-700">Anda telah mengumpulkan tugas ini. Menunggu penilaian dari guru.</p>
+                                <p className="text-sm text-green-700">Anda telah mengumpulkan tugas ini pada {submission.submittedAt ? format(submission.submittedAt.toDate(), 'd MMM yyyy, HH:mm') : ''}. Menunggu penilaian dari guru.</p>
                             </div>
                         </div>
                      </div>
@@ -111,9 +199,9 @@ export default function DetailTugasPage() {
                         <p className="text-sm text-muted-foreground mb-4">
                            Unggah file tugas Anda di sini. Format yang diizinkan: .zip, .rar, .pdf, .docx.
                         </p>
-                        <input type="file" className="w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20"/>
-                         <Button className="mt-4" disabled={isOverdue}>
-                            Kumpulkan Tugas
+                        <Input type="file" onChange={handleFileChange} className="w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20"/>
+                         <Button className="mt-4" onClick={handleSubmission} disabled={isOverdue || isSubmitting}>
+                            {isSubmitting ? <><Loader2 className="animate-spin mr-2" /> Mengumpulkan...</> : 'Kumpulkan Tugas'}
                         </Button>
                         {isOverdue && <p className="text-xs text-red-500 mt-2">Batas waktu pengumpulan sudah lewat.</p>}
                     </div>
