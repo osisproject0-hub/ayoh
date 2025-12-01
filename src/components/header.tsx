@@ -13,6 +13,7 @@ export function Header() {
         <nav className="flex items-center gap-6 text-sm flex-1">
           <Link href="/#profil" className="transition-colors hover:text-foreground/80 text-foreground/60">Profil</Link>
           <Link href="/#berita" className="transition-colors hover:text-foreground/80 text-foreground/60">Berita</Link>
+          <Link href="/ppdb" className="transition-colors hover:text-foreground/80 text-foreground/60 font-semibold text-accent-foreground">PPDB</Link>
           <Link href="/#kontak" className="transition-colors hover:text-foreground/80 text-foreground/60">Kontak</Link>
         </nav>
         <div className="flex items-center gap-4">

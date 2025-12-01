@@ -4,7 +4,7 @@ import React, { ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth';
-import { LayoutDashboard, Newspaper, Megaphone, LogOut, School, Settings, Ban } from 'lucide-react';
+import { LayoutDashboard, Newspaper, Megaphone, LogOut, School, Settings, Ban, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -24,6 +24,7 @@ const navItems = [
   { href: '/admin', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/admin/news', icon: Newspaper, label: 'Berita' },
   { href: '/admin/announcements', icon: Megaphone, label: 'Pengumuman' },
+  { href: '/admin/ppdb', icon: Users, label: 'Pendaftar PPDB' },
 ];
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
@@ -96,7 +97,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                   href={item.href}
                   className={cn(
                     "flex items-center gap-3 rounded-lg px-3 py-2 transition-all",
-                    pathname === item.href ? "bg-secondary text-primary" : "text-muted-foreground hover:text-primary"
+                    pathname.startsWith(item.href) && item.href !== '/admin' || pathname === item.href ? "bg-secondary text-primary" : "text-muted-foreground hover:text-primary"
                   )}
                 >
                   <item.icon className="h-4 w-4" />

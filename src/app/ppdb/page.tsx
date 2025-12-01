@@ -1,0 +1,292 @@
+"use client";
+
+import { useState } from 'react';
+import { useForm, FormProvider } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+import { AnimatePresence, motion } from 'framer-motion';
+
+import { Header } from '@/components/header';
+import { Footer } from '@/components/footer';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Check, Send } from 'lucide-react';
+import Link from 'next/link';
+import { useToast } from '@/hooks/use-toast';
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+
+const stepSchemas = [
+  z.object({
+    fullName: z.string().min(3, 'Nama lengkap harus diisi'),
+    gender: z.enum(['Laki-laki', 'Perempuan'], { required_error: 'Jenis kelamin harus dipilih' }),
+    birthPlace: z.string().min(1, 'Tempat lahir harus diisi'),
+    birthDate: z.string().min(1, 'Tanggal lahir harus diisi'),
+    address: z.string().min(10, 'Alamat lengkap harus diisi'),
+  }),
+  z.object({
+    previousSchool: z.string().min(1, 'Asal sekolah harus diisi'),
+    graduationYear: z.string().regex(/^\d{4}$/, 'Tahun kelulusan tidak valid'),
+  }),
+  z.object({
+    parentName: z.string().min(3, 'Nama orang tua harus diisi'),
+    parentJob: z.string().min(1, 'Pekerjaan orang tua harus diisi'),
+    contact: z.string().min(10, 'Nomor telepon/WA harus diisi'),
+  }),
+  z.object({
+    majorChoice1: z.string().min(1, 'Pilihan jurusan 1 harus dipilih'),
+    majorChoice2: z.string().min(1, 'Pilihan jurusan 2 harus dipilih'),
+  }),
+];
+
+type FormData = z.infer<typeof stepSchemas[0]> & z.infer<typeof stepSchemas[1]> & z.infer<typeof stepSchemas[2]> & z.infer<typeof stepSchemas[3]>;
+
+const majors = [
+  "Teknik Komputer dan Jaringan (TKJ)",
+  "Teknik Kendaraan Ringan Otomotif (TKRO)",
+  "Akuntansi dan Keuangan Lembaga (AKL)",
+];
+
+const steps = [
+  { id: '01', name: 'Data Diri', fields: ['fullName', 'gender', 'birthPlace', 'birthDate', 'address'] },
+  { id: '02', name: 'Asal Sekolah', fields: ['previousSchool', 'graduationYear'] },
+  { id: '03', name: 'Data Orang Tua', fields: ['parentName', 'parentJob', 'contact'] },
+  { id: '04', name: 'Pilihan Jurusan', fields: ['majorChoice1', 'majorChoice2'] },
+];
+
+export default function PPDBPage() {
+  const [currentStep, setCurrentStep] = useState(0);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const { toast } = useToast();
+
+  const methods = useForm<FormData>({
+    resolver: zodResolver(stepSchemas[currentStep]),
+    shouldUnregister: false,
+    mode: "onChange",
+    defaultValues: {
+        fullName: '',
+        gender: undefined,
+        birthPlace: '',
+        birthDate: '',
+        address: '',
+        previousSchool: '',
+        graduationYear: '',
+        parentName: '',
+        parentJob: '',
+        contact: '',
+        majorChoice1: '',
+        majorChoice2: '',
+    }
+  });
+
+  const { handleSubmit, trigger } = methods;
+
+  const processForm = async (data: FormData) => {
+    setIsSubmitting(true);
+    try {
+        await addDoc(collection(db, 'registrations'), {
+            fullName: data.fullName,
+            previousSchool: data.previousSchool,
+            parentName: data.parentName,
+            contact: data.contact,
+            registrationDate: serverTimestamp(),
+            status: 'Pending',
+            formPayload: data,
+        });
+        setIsSubmitted(true);
+    } catch (error) {
+        console.error("Error submitting registration:", error);
+        toast({
+            variant: "destructive",
+            title: "Gagal Mengirim Pendaftaran",
+            description: "Terjadi kesalahan. Silakan coba lagi.",
+        });
+    } finally {
+        setIsSubmitting(false);
+    }
+  };
+
+  const nextStep = async () => {
+    const fields = steps[currentStep].fields;
+    const output = await trigger(fields as (keyof FormData)[], { shouldFocus: true });
+    if (!output) return;
+
+    if (currentStep < steps.length - 1) {
+      setCurrentStep(step => step + 1);
+    }
+  };
+
+  const prevStep = () => {
+    if (currentStep > 0) {
+      setCurrentStep(step => step - 1);
+    }
+  };
+
+  if (isSubmitted) {
+    return (
+        <div className="flex flex-col min-h-screen bg-background">
+            <Header />
+            <main className="flex-1 py-20">
+                <div className="container max-w-2xl mx-auto text-center">
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.5 }}
+                    >
+                        <Card>
+                            <CardHeader>
+                                <div className="mx-auto bg-green-100 rounded-full p-4 w-fit">
+                                    <Check className="h-10 w-10 text-green-600"/>
+                                </div>
+                                <CardTitle className="mt-4 text-2xl">Pendaftaran Berhasil Terkirim!</CardTitle>
+                                <CardDescription>
+                                    Terima kasih telah mendaftar di SMK LPPMRI 2 Kedungreja. Data Anda telah kami terima.
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <p className="text-muted-foreground text-sm">
+                                    Informasi selanjutnya mengenai status pendaftaran Anda akan kami umumkan melalui website ini atau akan kami hubungi melalui kontak yang telah Anda berikan.
+                                </p>
+                                <Button asChild className="mt-6">
+                                    <Link href="/">Kembali ke Homepage</Link>
+                                </Button>
+                            </CardContent>
+                        </Card>
+                    </motion.div>
+                </div>
+            </main>
+            <Footer />
+        </div>
+    )
+  }
+
+  return (
+    <div className="flex flex-col min-h-screen bg-background">
+      <Header />
+      <main className="flex-1 py-12 md:py-20">
+        <div className="container max-w-4xl mx-auto">
+          <Card className="shadow-lg">
+            <CardHeader>
+              <CardTitle className="font-headline text-2xl md:text-3xl text-primary">Formulir PPDB Online</CardTitle>
+              <CardDescription>SMK LPPMRI 2 Kedungreja Tahun Ajaran 2024/2025</CardDescription>
+              <Progress value={(currentStep + 1) / steps.length * 100} className="mt-4" />
+            </CardHeader>
+            <CardContent>
+              <FormProvider {...methods}>
+                <form onSubmit={handleSubmit(processForm)} className="space-y-8">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={currentStep}
+                      initial={{ opacity: 0, x: -50 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: 50 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      {currentStep === 0 && (
+                        <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          <FormField name="fullName" render={({ field }) => (
+                            <FormItem className="md:col-span-2">
+                              <FormLabel>Nama Lengkap</FormLabel>
+                              <FormControl><Input {...field} /></FormControl><FormMessage />
+                            </FormItem>
+                          )} />
+                          <FormField name="gender" render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Jenis Kelamin</FormLabel>
+                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                                <SelectContent><SelectItem value="Laki-laki">Laki-laki</SelectItem><SelectItem value="Perempuan">Perempuan</SelectItem></SelectContent>
+                              </Select><FormMessage />
+                            </FormItem>
+                          )} />
+                          <div className="grid grid-cols-2 gap-4">
+                            <FormField name="birthPlace" render={({ field }) => (
+                              <FormItem><FormLabel>Tempat Lahir</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                            )} />
+                            <FormField name="birthDate" render={({ field }) => (
+                              <FormItem><FormLabel>Tgl. Lahir</FormLabel><FormControl><Input type="date" {...field} /></FormControl><FormMessage /></FormItem>
+                            )} />
+                          </div>
+                           <FormField name="address" render={({ field }) => (
+                            <FormItem className="md:col-span-2">
+                              <FormLabel>Alamat Lengkap</FormLabel>
+                              <FormControl><Textarea {...field} /></FormControl><FormMessage />
+                            </FormItem>
+                          )} />
+                        </section>
+                      )}
+                      {currentStep === 1 && (
+                         <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <FormField name="previousSchool" render={({ field }) => (
+                                <FormItem className="md:col-span-2"><FormLabel>Asal Sekolah (SMP/MTs)</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                            )} />
+                            <FormField name="graduationYear" render={({ field }) => (
+                                <FormItem><FormLabel>Tahun Lulus</FormLabel><FormControl><Input type="number" placeholder="2024" {...field} /></FormControl><FormMessage /></FormItem>
+                            )} />
+                         </section>
+                      )}
+                      {currentStep === 2 && (
+                         <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <FormField name="parentName" render={({ field }) => (
+                                <FormItem><FormLabel>Nama Orang Tua / Wali</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                            )} />
+                            <FormField name="parentJob" render={({ field }) => (
+                                <FormItem><FormLabel>Pekerjaan Orang Tua</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                            )} />
+                             <FormField name="contact" render={({ field }) => (
+                                <FormItem className="md:col-span-2"><FormLabel>No. HP / WA (bisa dihubungi)</FormLabel><FormControl><Input type="tel" {...field} /></FormControl><FormMessage /></FormItem>
+                            )} />
+                         </section>
+                      )}
+                      {currentStep === 3 && (
+                         <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <FormField name="majorChoice1" render={({ field }) => (
+                                <FormItem><FormLabel>Pilihan Jurusan 1</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                                    <SelectContent>{majors.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent>
+                                </Select><FormMessage /></FormItem>
+                            )} />
+                            <FormField name="majorChoice2" render={({ field }) => (
+                                <FormItem><FormLabel>Pilihan Jurusan 2</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                                    <SelectContent>{majors.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent>
+                                </Select><FormMessage /></FormItem>
+                            )} />
+                         </section>
+                      )}
+                    </motion.div>
+                  </AnimatePresence>
+
+                  <div className="mt-10 pt-6 border-t flex justify-between">
+                    <Button type="button" variant="secondary" onClick={prevStep} disabled={currentStep === 0}>
+                      Kembali
+                    </Button>
+                    {currentStep < steps.length - 1 ? (
+                      <Button type="button" onClick={nextStep}>
+                        Lanjut
+                      </Button>
+                    ) : (
+                      <Button type="submit" disabled={isSubmitting}>
+                        {isSubmitting ? 'Mengirim...' : <>Kirim Pendaftaran <Send className="ml-2"/></>}
+                      </Button>
+                    )}
+                  </div>
+                </form>
+              </FormProvider>
+            </CardContent>
+          </Card>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+}

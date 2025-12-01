@@ -44,3 +44,14 @@ export interface Achievement {
     date: Timestamp;
     proofUrl: string;
 }
+
+export interface Registration {
+  id: string;
+  fullName: string;
+  previousSchool: string;
+  parentName: string;
+  contact: string;
+  registrationDate: Timestamp;
+  status: 'Pending' | 'Accepted' | 'Rejected';
+  formPayload: object;
+}
