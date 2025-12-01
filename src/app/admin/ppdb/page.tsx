@@ -50,8 +50,8 @@ export default function PpdbAdminPage() {
 
   const filteredRegistrations = registrations.filter(
     (reg) =>
-      reg.fullName.toLowerCase().includes(filter.toLowerCase()) ||
-      reg.previousSchool.toLowerCase().includes(filter.toLowerCase())
+      (reg.fullName && reg.fullName.toLowerCase().includes(filter.toLowerCase())) ||
+      (reg.previousSchool && reg.previousSchool.toLowerCase().includes(filter.toLowerCase()))
   );
 
   const handleUpdateStatus = async () => {
@@ -210,5 +210,3 @@ export default function PpdbAdminPage() {
     </>
   );
 }
-
-    

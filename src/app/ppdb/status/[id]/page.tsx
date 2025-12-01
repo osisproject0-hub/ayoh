@@ -1,9 +1,10 @@
 "use client";
 
 import { useParams } from 'next/navigation';
+import Link from 'next/link';
 import { useDocument } from '@/hooks/use-firestore';
 import { Registration } from '@/types';
-import { Header } from '@/components/header';
+import { Header } from '@/app/header';
 import { Footer } from '@/components/footer';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,7 +12,6 @@ import { AlertCircle, CheckCircle, Clock, RefreshCw, XCircle, Users, FileText } 
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
-import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 
 export default function RegistrationStatusPage() {
@@ -140,5 +140,3 @@ export default function RegistrationStatusPage() {
         </div>
     )
 }
-
-    

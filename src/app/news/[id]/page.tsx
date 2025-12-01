@@ -2,11 +2,13 @@
 
 import { useParams } from 'next/navigation';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useDocument } from '@/hooks/use-firestore';
 import { NewsArticle } from '@/types';
-import { Header } from '@/components/header';
+import { Header } from '@/app/header';
 import { Footer } from '@/components/footer';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@/components/ui/button';
 import { Calendar, User } from 'lucide-react';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
