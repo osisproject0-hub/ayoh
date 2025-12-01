@@ -102,7 +102,8 @@ export function LmsForm({ isOpen, setIsOpen, learningMaterial }: LmsFormProps) {
         let fileUrl = learningMaterial?.fileUrl || '';
 
         if (file) {
-            const storageRef = ref(storage, `learning-materials/${docId}-${file.name}`);
+            const fileExtension = file.name.split('.').pop();
+            const storageRef = ref(storage, `learning-materials/${docId}.${fileExtension}`);
             const snapshot = await uploadBytes(storageRef, file);
             fileUrl = await getDownloadURL(snapshot.ref);
         }

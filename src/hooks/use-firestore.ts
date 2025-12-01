@@ -20,23 +20,25 @@ export function useCollection<T>(collectionName: string, initialOrderBy?: [strin
   useEffect(() => {
     let q: Query;
     const collRef = collection(db, collectionName);
+    
+    let effectiveOrderBy = initialOrderBy;
 
-    // Default query setup
-    const order = initialOrderBy || (collectionName === 'news' || collectionName === 'announcements' ? ['createdAt', 'desc'] : undefined);
+    if (!effectiveOrderBy) {
+        if (collectionName === 'news' || collectionName === 'announcements' || collectionName === 'learningMaterials') {
+            effectiveOrderBy = ['createdAt', 'desc'];
+        }
+    }
 
-    if (order) {
-        q = query(collRef, orderBy(order[0], order[1]));
+    if (collectionName === 'events') {
+        q = query(collRef, where('startDate', '>=', Timestamp.now()), orderBy('startDate', 'asc'));
+    } else if (effectiveOrderBy) {
+        q = query(collRef, orderBy(effectiveOrderBy[0], effectiveOrderBy[1]));
     } else {
         q = query(collRef);
     }
     
     if (queryLimit) {
         q = query(q, limit(queryLimit));
-    }
-
-    if (collectionName === 'events') {
-        q = query(collRef, where('startDate', '>=', Timestamp.now()), orderBy('startDate', 'asc'));
-        if(queryLimit) q = query(q, limit(queryLimit));
     }
 
 
@@ -53,7 +55,8 @@ export function useCollection<T>(collectionName: string, initialOrderBy?: [strin
     });
 
     return () => unsubscribe();
-  }, [collectionName, initialOrderBy, queryLimit]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [collectionName, queryLimit]);
 
   return { data, loading };
 }

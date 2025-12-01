@@ -7,7 +7,7 @@ import * as z from 'zod';
 import { NewsArticle } from '@/types';
 import { db, storage } from '@/lib/firebase';
 import { doc, setDoc, serverTimestamp, collection } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 
@@ -110,7 +110,8 @@ export function NewsForm({ isOpen, setIsOpen, newsArticle }: NewsFormProps) {
 
         // Upload image if a new one is selected
         if (imageFile) {
-            const storageRef = ref(storage, `news-images/${docId}-${imageFile.name}`);
+            const fileExtension = imageFile.name.split('.').pop();
+            const storageRef = ref(storage, `news-images/${docId}.${fileExtension}`);
             const snapshot = await uploadBytes(storageRef, imageFile);
             imageUrl = await getDownloadURL(snapshot.ref);
         }
@@ -214,7 +215,7 @@ export function NewsForm({ isOpen, setIsOpen, newsArticle }: NewsFormProps) {
                     <Input id="image" type="file" onChange={handleImageChange} accept="image/*" />
                     {(newsArticle?.imageUrl || imageFile) && (
                         <div className="mt-2 text-xs text-muted-foreground">
-                            Preview: {imageFile ? imageFile.name : 'Gambar saat ini akan digunakan.'}
+                            File: {imageFile ? imageFile.name : 'Gambar saat ini akan digunakan.'}
                         </div>
                     )}
                 </div>
