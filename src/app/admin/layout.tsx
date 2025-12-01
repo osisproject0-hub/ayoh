@@ -1,10 +1,11 @@
+
 "use client";
 
 import React, { ReactNode, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth';
-import { LayoutDashboard, Newspaper, Megaphone, LogOut, School, Settings, Users, UserPlus, CalendarDays, Award } from 'lucide-react';
+import { LayoutDashboard, Newspaper, Megaphone, LogOut, School, Settings, Users, UserPlus, CalendarDays, Award, BookOpen, ClipboardCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -26,8 +27,8 @@ const navItems = [
   { href: '/admin/events', label: 'Event', icon: CalendarDays },
   { href: '/admin/achievements', label: 'Prestasi', icon: Award },
   { href: '/admin/ppdb', label: 'Pendaftar PPDB', icon: UserPlus },
-  { href: '/admin/lms', label: 'Materi (Global)', icon: Newspaper },
-  { href: '/admin/assignments', label: 'Tugas (Global)', icon: Newspaper },
+  { href: '/admin/lms', label: 'Materi (Global)', icon: BookOpen },
+  { href: '/admin/assignments', label: 'Tugas (Global)', icon: ClipboardCheck },
   { href: '/admin/users', label: 'Users', icon: Users },
 ];
 

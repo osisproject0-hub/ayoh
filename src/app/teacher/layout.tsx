@@ -30,6 +30,10 @@ const isActive = (pathname: string, href: string) => {
     if (href === '/teacher') {
       return pathname === href;
     }
+    // Special case for shared admin pages
+    if (href.startsWith('/admin')) {
+      return pathname.startsWith(href);
+    }
     return pathname.startsWith(href);
 };
 
