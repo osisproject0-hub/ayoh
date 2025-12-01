@@ -1,3 +1,34 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-background",
+      "description": "Students in a classroom",
+      "imageUrl": "https://images.unsplash.com/photo-1758270704384-9df36d94a29d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxzdHVkZW50cyUyMGNsYXNzcm9vbXxlbnwwfHx8fDE3NjQ1NjY0MTl8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "students classroom"
+    },
+    {
+      "id": "school-building",
+      "description": "Front view of the school building",
+      "imageUrl": "https://images.unsplash.com/photo-1616512659455-111d3367649f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxzY2hvb2wlMjBidWlsZGluZ3xlbnwwfHx8fDE3NjQ1NDYwODR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "school building"
+    },
+    {
+      "id": "news-1",
+      "description": "Students participating in a competition",
+      "imageUrl": "https://images.unsplash.com/photo-1533773652712-76b0f283e0cc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxzdHVkZW50JTIwY29tcGV0aXRpb258ZW58MHx8fHwxNzY0NjAwNTMyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "student competition"
+    },
+    {
+      "id": "news-2",
+      "description": "School event or ceremony",
+      "imageUrl": "https://images.unsplash.com/photo-1643321445548-d9c645336d57?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxzY2hvb2wlMjBldmVudHxlbnwwfHx8fDE3NjQ2MDA1MzJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "school event"
+    },
+    {
+      "id": "news-3",
+      "description": "Students learning in a computer lab",
+      "imageUrl": "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxjb21wdXRlciUyMGxhYnxlbnwwfHx8fDE3NjQ2MDA1MzN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "computer lab"
+    }
+  ]
 }
