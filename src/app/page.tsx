@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Newspaper, Building, ChevronRight, CalendarDays, Award, Target } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Header } from '@/components/header';
@@ -13,6 +14,18 @@ import { NewsArticle, Event, SchoolProfile, Achievement } from '@/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
+
+const sectionVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: { 
+    opacity: 1, 
+    y: 0,
+    transition: {
+      duration: 0.6,
+      ease: "easeOut"
+    }
+  }
+};
 
 export default function Home() {
   const { data: news, loading: newsLoading } = useCollection<NewsArticle>('news', ['createdAt', 'desc'], 3);
@@ -39,16 +52,28 @@ export default function Home() {
             priority
           />}
           <div className="absolute inset-0 bg-primary/70" />
-          <div className="relative z-10 text-center space-y-4 px-4">
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            className="relative z-10 text-center space-y-4 px-4"
+          >
             <h1 className="text-4xl md:text-6xl font-extrabold font-headline tracking-tight">Selamat Datang di SMK LPPMRI 2 KEDUNGREJA</h1>
             <p className="text-lg md:text-xl max-w-3xl mx-auto text-primary-foreground/80">Membentuk Generasi Kompeten, Berkarakter, dan Siap Bersaing di Dunia Global.</p>
-            <Button size="lg" variant="accent" asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
+            <Button size="lg" asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
               <Link href="/#profil">Jelajahi Lebih Lanjut <ChevronRight className="ml-2 h-5 w-5" /></Link>
             </Button>
-          </div>
+          </motion.div>
         </section>
 
-        <section id="profil" className="py-16 md:py-24 bg-background">
+        <motion.section 
+          id="profil" 
+          className="py-16 md:py-24 bg-background"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.3 }}
+          variants={sectionVariants}
+        >
           <div className="container grid md:grid-cols-2 gap-12 items-center">
             <div className="space-y-6">
               <h2 className="text-3xl font-bold font-headline text-primary flex items-center gap-3"><Building className="h-8 w-8" /> Profil Sekolah</h2>
@@ -85,9 +110,16 @@ export default function Home() {
               />}
             </div>
           </div>
-        </section>
+        </motion.section>
 
-        <section id="berita" className="py-16 md:py-24 bg-secondary/50">
+        <motion.section 
+          id="berita" 
+          className="py-16 md:py-24 bg-secondary/50"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.2 }}
+          variants={sectionVariants}
+        >
           <div className="container">
             <div className="text-center mb-12">
               <h2 className="text-3xl font-bold font-headline text-primary flex items-center justify-center gap-3"><Newspaper className="h-8 w-8" /> Berita Terkini</h2>
@@ -100,7 +132,7 @@ export default function Home() {
                         <Skeleton className="w-full h-[225px]" />
                         <CardHeader>
                             <Skeleton className="h-6 w-3/4" />
-                            <Skeleton className="h-6 w-1/2" />
+                            <Skeleton className="h-4 w-1/2 mt-2" />
                         </CardHeader>
                         <CardContent>
                             <Skeleton className="h-8 w-32" />
@@ -109,7 +141,7 @@ export default function Home() {
                 ))
               ) : displayedNews.map((item) => (
                 <Card key={item.id} className="overflow-hidden group flex flex-col">
-                  <Link href={`/news/${item.id}`} className="flex-grow">
+                  <Link href={`/news/${item.id}`} className="flex-grow flex flex-col">
                     <div className="aspect-video overflow-hidden">
                       {item.imageUrl && <Image
                         src={item.imageUrl}
@@ -119,8 +151,8 @@ export default function Home() {
                         className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                       />}
                     </div>
-                    <CardHeader>
-                      <CardTitle className="text-lg font-headline leading-snug h-16">{item.title}</CardTitle>
+                    <CardHeader className="flex-grow">
+                      <CardTitle className="text-lg font-headline leading-snug">{item.title}</CardTitle>
                     </CardHeader>
                   </Link>
                   <CardContent>
@@ -134,12 +166,21 @@ export default function Home() {
               ))}
             </div>
             <div className="text-center mt-12">
-              <Button>Lihat Semua Berita</Button>
+              <Button asChild>
+                <Link href="/news">Lihat Semua Berita</Link>
+              </Button>
             </div>
           </div>
-        </section>
+        </motion.section>
 
-        <section id="events" className="py-16 md:py-24 bg-background">
+        <motion.section 
+          id="events" 
+          className="py-16 md:py-24 bg-background"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.3 }}
+          variants={sectionVariants}
+        >
             <div className="container">
                 <div className="text-center mb-12">
                     <h2 className="text-3xl font-bold font-headline text-primary flex items-center justify-center gap-3"><CalendarDays className="h-8 w-8" /> Event Mendatang</h2>
@@ -151,7 +192,7 @@ export default function Home() {
                             <Skeleton className="h-24 w-full" />
                             <Skeleton className="h-24 w-full" />
                         </div>
-                    ) : (
+                    ) : events.length > 0 ? (
                         <ul className="space-y-6">
                             {events.map(event => (
                                 <li key={event.id} className="flex items-center gap-6 p-4 border rounded-lg shadow-sm hover:shadow-md transition-shadow">
@@ -161,19 +202,31 @@ export default function Home() {
                                     </div>
                                     <div className="flex-1">
                                         <h3 className="font-headline font-semibold text-lg">{event.name}</h3>
-                                        <p className="text-sm text-muted-foreground">{event.description.substring(0,100)}...</p>
+                                        <p className="text-sm text-muted-foreground line-clamp-2">{event.description}</p>
                                         <p className="text-xs text-muted-foreground mt-1">Lokasi: {event.location}</p>
                                     </div>
                                     <Button variant="outline" size="sm">Lihat Detail</Button>
                                 </li>
                             ))}
                         </ul>
+                    ) : (
+                        <div className="text-center py-10 border border-dashed rounded-lg">
+                            <h3 className="text-lg font-medium">Belum Ada Event</h3>
+                            <p className="text-muted-foreground text-sm mt-1">Silakan periksa kembali nanti untuk update terbaru.</p>
+                        </div>
                     )}
                 </div>
             </div>
-        </section>
+        </motion.section>
 
-        <section id="achievements" className="py-16 md:py-24 bg-secondary/50">
+        <motion.section 
+          id="achievements" 
+          className="py-16 md:py-24 bg-secondary/50"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.2 }}
+          variants={sectionVariants}
+        >
             <div className="container">
                 <div className="text-center mb-12">
                     <h2 className="text-3xl font-bold font-headline text-primary flex items-center justify-center gap-3"><Award className="h-8 w-8" /> Prestasi Terbaru</h2>
@@ -182,9 +235,9 @@ export default function Home() {
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
                     {achievementsLoading ? (
                         Array.from({ length: 6 }).map((_, i) => (
-                            <Skeleton key={i} className="aspect-square w-full" />
+                            <Skeleton key={i} className="aspect-square w-full rounded-lg" />
                         ))
-                    ) : (
+                    ) : achievements.length > 0 ? (
                         achievements.map(achievement => (
                             <div key={achievement.id} className="relative aspect-square group overflow-hidden rounded-lg">
                                 <Image 
@@ -193,18 +246,23 @@ export default function Home() {
                                     fill
                                     className="object-cover transition-transform duration-300 group-hover:scale-110"
                                 />
-                                <div className="absolute inset-0 bg-black/60 flex items-end p-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                                     <div className="text-white">
-                                        <h4 className="font-bold text-sm">{achievement.title}</h4>
+                                        <h4 className="font-bold text-sm line-clamp-2">{achievement.title}</h4>
                                         <p className="text-xs">{achievement.winnerName} - {achievement.level}</p>
                                     </div>
                                 </div>
                             </div>
                         ))
+                    ) : (
+                      <div className="col-span-full text-center py-10 border border-dashed rounded-lg">
+                          <h3 className="text-lg font-medium">Belum Ada Prestasi</h3>
+                          <p className="text-muted-foreground text-sm mt-1">Data prestasi terbaru akan segera ditambahkan.</p>
+                      </div>
                     )}
                 </div>
             </div>
-        </section>
+        </motion.section>
 
       </main>
       <Footer />

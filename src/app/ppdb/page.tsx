@@ -194,30 +194,28 @@ export default function PPDBPage() {
                           <FormField name="fullName" render={({ field }) => (
                             <FormItem className="md:col-span-2">
                               <FormLabel>Nama Lengkap</FormLabel>
-                              <FormControl><Input {...field} /></FormControl><FormMessage />
+                              <FormControl><Input {...field} placeholder="Masukkan nama lengkap Anda" /></FormControl><FormMessage />
                             </FormItem>
                           )} />
                           <FormField name="gender" render={({ field }) => (
                             <FormItem>
                               <FormLabel>Jenis Kelamin</FormLabel>
                               <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                                <FormControl><SelectTrigger><SelectValue placeholder="Pilih jenis kelamin"/></SelectTrigger></FormControl>
                                 <SelectContent><SelectItem value="Laki-laki">Laki-laki</SelectItem><SelectItem value="Perempuan">Perempuan</SelectItem></SelectContent>
                               </Select><FormMessage />
                             </FormItem>
                           )} />
-                          <div className="grid grid-cols-2 gap-4">
-                            <FormField name="birthPlace" render={({ field }) => (
-                              <FormItem><FormLabel>Tempat Lahir</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
-                            )} />
-                            <FormField name="birthDate" render={({ field }) => (
-                              <FormItem><FormLabel>Tgl. Lahir</FormLabel><FormControl><Input type="date" {...field} /></FormControl><FormMessage /></FormItem>
-                            )} />
-                          </div>
+                           <FormField name="birthPlace" render={({ field }) => (
+                            <FormItem><FormLabel>Tempat Lahir</FormLabel><FormControl><Input {...field} placeholder="Contoh: Cilacap" /></FormControl><FormMessage /></FormItem>
+                          )} />
+                          <FormField name="birthDate" render={({ field }) => (
+                            <FormItem><FormLabel>Tgl. Lahir</FormLabel><FormControl><Input type="date" {...field} /></FormControl><FormMessage /></FormItem>
+                          )} />
                            <FormField name="address" render={({ field }) => (
                             <FormItem className="md:col-span-2">
                               <FormLabel>Alamat Lengkap</FormLabel>
-                              <FormControl><Textarea {...field} /></FormControl><FormMessage />
+                              <FormControl><Textarea {...field} placeholder="Masukkan alamat lengkap (jalan, desa, RT/RW, kecamatan)" /></FormControl><FormMessage />
                             </FormItem>
                           )} />
                         </section>
@@ -225,7 +223,7 @@ export default function PPDBPage() {
                       {currentStep === 1 && (
                          <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <FormField name="previousSchool" render={({ field }) => (
-                                <FormItem className="md:col-span-2"><FormLabel>Asal Sekolah (SMP/MTs)</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                                <FormItem className="md:col-span-2"><FormLabel>Asal Sekolah (SMP/MTs)</FormLabel><FormControl><Input {...field} placeholder="Contoh: SMP Negeri 1 Kedungreja" /></FormControl><FormMessage /></FormItem>
                             )} />
                             <FormField name="graduationYear" render={({ field }) => (
                                 <FormItem><FormLabel>Tahun Lulus</FormLabel><FormControl><Input type="number" placeholder="2024" {...field} /></FormControl><FormMessage /></FormItem>
@@ -241,7 +239,7 @@ export default function PPDBPage() {
                                 <FormItem><FormLabel>Pekerjaan Orang Tua</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
                             )} />
                              <FormField name="contact" render={({ field }) => (
-                                <FormItem className="md:col-span-2"><FormLabel>No. HP / WA (bisa dihubungi)</FormLabel><FormControl><Input type="tel" {...field} /></FormControl><FormMessage /></FormItem>
+                                <FormItem className="md:col-span-2"><FormLabel>No. HP / WA (bisa dihubungi)</FormLabel><FormControl><Input type="tel" {...field} placeholder="Contoh: 081234567890" /></FormControl><FormMessage /></FormItem>
                             )} />
                          </section>
                       )}
@@ -250,15 +248,15 @@ export default function PPDBPage() {
                             <FormField name="majorChoice1" render={({ field }) => (
                                 <FormItem><FormLabel>Pilihan Jurusan 1</FormLabel>
                                 <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                    <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
-                                    <SelectContent>{majors.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent>
+                                    <FormControl><SelectTrigger><SelectValue placeholder="Pilih jurusan pertama" /></SelectTrigger></FormControl>
+                                    <SelectContent>{majors.map(m => <SelectItem key={`choice1-${m}`} value={m}>{m}</SelectItem>)}</SelectContent>
                                 </Select><FormMessage /></FormItem>
                             )} />
                             <FormField name="majorChoice2" render={({ field }) => (
                                 <FormItem><FormLabel>Pilihan Jurusan 2</FormLabel>
                                 <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                    <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
-                                    <SelectContent>{majors.map(m => <SelectItem key={m} value={m}>{m}</SelectItem>)}</SelectContent>
+                                    <FormControl><SelectTrigger><SelectValue placeholder="Pilih jurusan kedua" /></SelectTrigger></FormControl>
+                                    <SelectContent>{majors.filter(m => m !== methods.watch('majorChoice1')).map(m => <SelectItem key={`choice2-${m}`} value={m}>{m}</SelectItem>)}</SelectContent>
                                 </Select><FormMessage /></FormItem>
                             )} />
                          </section>
@@ -276,7 +274,7 @@ export default function PPDBPage() {
                       </Button>
                     ) : (
                       <Button type="submit" disabled={isSubmitting}>
-                        {isSubmitting ? 'Mengirim...' : <>Kirim Pendaftaran <Send className="ml-2"/></>}
+                        {isSubmitting ? 'Mengirim...' : <>Kirim Pendaftaran <Send className="ml-2 h-4 w-4"/></>}
                       </Button>
                     )}
                   </div>

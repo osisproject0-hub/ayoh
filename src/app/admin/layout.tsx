@@ -21,12 +21,20 @@ import { cn } from '@/lib/utils';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const navItems = [
-  { href: '/admin', icon: LayoutDashboard, label: 'Dashboard' },
-  { href: '/admin/news', icon: Newspaper, label: 'Berita' },
-  { href: '/admin/announcements', icon: Megaphone, label: 'Pengumuman' },
-  { href: '/admin/ppdb', icon: Users, label: 'Pendaftar PPDB' },
-  { href: '/admin/lms', icon: BookOpen, label: 'Materi LMS' },
+  { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/admin/news', label: 'Berita', icon: Newspaper },
+  { href: '/admin/announcements', label: 'Pengumuman', icon: Megaphone },
+  { href: '/admin/ppdb', label: 'Pendaftar PPDB', icon: Users },
+  { href: '/admin/lms', label: 'Materi LMS', icon: BookOpen },
 ];
+
+const isActive = (pathname: string, href: string) => {
+    if (href === '/admin') {
+      return pathname === href;
+    }
+    return pathname.startsWith(href);
+};
+
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
@@ -44,9 +52,9 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     router.push('/login');
   };
 
-  const getInitials = (email: string | null | undefined) => {
-    if (!email) return '';
-    return email.charAt(0).toUpperCase();
+  const getInitials = (name: string | null | undefined) => {
+    if (!name) return 'A';
+    return name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
   };
 
   if (loading || !user) {
@@ -60,7 +68,6 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     );
   }
 
-  // Role-based access control
   if (user.role !== 'admin') {
     return (
         <div className="flex items-center justify-center h-screen bg-background text-foreground">
@@ -98,7 +105,9 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                   href={item.href}
                   className={cn(
                     "flex items-center gap-3 rounded-lg px-3 py-2 transition-all",
-                    pathname.startsWith(item.href) && item.href !== '/admin' || pathname === item.href ? "bg-secondary text-primary" : "text-muted-foreground hover:text-primary"
+                    isActive(pathname, item.href)
+                      ? "bg-primary/10 text-primary font-semibold"
+                      : "text-muted-foreground hover:text-primary hover:bg-primary/5"
                   )}
                 >
                   <item.icon className="h-4 w-4" />
@@ -139,7 +148,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             </DropdownMenuContent>
           </DropdownMenu>
         </header>
-        <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6 bg-background">
+        <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6 bg-secondary/30">
           {children}
         </main>
       </div>
