@@ -2,7 +2,7 @@
 
 import { useCollection } from '@/hooks/use-firestore';
 import { LearningMaterial } from '@/types';
-import { Header } from '@/components/header';
+import { Header } from '@/app/header';
 import { Footer } from '@/components/footer';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
