@@ -255,6 +255,56 @@
         "completedMaterialIds": { "type": "array", "items": { "type": "string" } }
       },
       "required": ["studentId", "subject", "completedMaterialIds"]
+    },
+    "Portfolio": {
+      "title": "Portfolio",
+      "description": "Represents a student's E-Portfolio.",
+      "type": "object",
+      "properties": {
+        "studentId": { "$ref": "#/entities/Student" },
+        "slug": { "type": "string", "description": "URL-friendly identifier for public link" },
+        "title": { "type": "string" },
+        "bio": { "type": "string" },
+        "themeColor": { "type": "string" },
+        "isPublic": { "type": "boolean", "default": false }
+      },
+      "required": ["studentId", "slug", "title"]
+    },
+    "PortfolioProject": {
+      "title": "Portfolio Project",
+      "description": "A single project within a student's portfolio.",
+      "type": "object",
+      "properties": {
+        "portfolioId": { "$ref": "#/entities/Portfolio" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "thumbnailUrl": { "type": "string", "format": "uri" },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "url": { "type": "string", "format": "uri" }
+            }
+          }
+        },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["portfolioId", "title"]
+    },
+    "Endorsement": {
+      "title": "Endorsement",
+      "description": "A teacher's endorsement on a portfolio project.",
+      "type": "object",
+      "properties": {
+        "projectId": { "$ref": "#/entities/PortfolioProject" },
+        "teacherId": { "$ref": "#/entities/Teacher" },
+        "comment": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectId", "teacherId"]
     }
   },
   "auth": {
@@ -336,8 +386,18 @@
     "/userProgress/{progressId}": {
       "schema": { "$ref": "#/entities/UserProgress" },
       "description": "Tracks student progress in subjects."
+    },
+    "/portfolios/{portfolioId}": {
+      "schema": { "$ref": "#/entities/Portfolio" },
+      "description": "Collection for student E-Portfolios."
+    },
+    "/portfolios/{portfolioId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/PortfolioProject" },
+      "description": "Sub-collection for projects within a portfolio."
+    },
+    "/portfolios/{portfolioId}/projects/{projectId}/endorsements/{endorsementId}": {
+      "schema": { "$ref": "#/entities/Endorsement" },
+      "description": "Sub-collection for endorsements on a project."
     }
   }
 }
-
-    
