@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { createContext, useState, useEffect, ReactNode } from 'react';
@@ -37,12 +38,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           } else {
             // User exists in Auth but not in Firestore 'users' collection.
             // This could be a regular user without a specific role.
-            setUser({ ...firebaseUser, uid: firebaseUser.uid });
+            setUser({ ...firebaseUser, uid: firebaseUser.uid, role: 'student' });
           }
         } catch (error) {
             console.error("Error fetching user role:", error);
             // If there's an error fetching the role, treat as a regular user
-            setUser({ ...firebaseUser, uid: firebaseUser.uid });
+            setUser({ ...firebaseUser, uid: firebaseUser.uid, role: 'student' });
         }
       } else {
         setUser(null);
