@@ -4,7 +4,7 @@ import React, { ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth';
-import { LayoutDashboard, Newspaper, Megaphone, LogOut, School, Settings, Ban, Users } from 'lucide-react';
+import { LayoutDashboard, Newspaper, Megaphone, LogOut, School, Settings, Ban, Users, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -25,6 +25,7 @@ const navItems = [
   { href: '/admin/news', icon: Newspaper, label: 'Berita' },
   { href: '/admin/announcements', icon: Megaphone, label: 'Pengumuman' },
   { href: '/admin/ppdb', icon: Users, label: 'Pendaftar PPDB' },
+  { href: '/admin/lms', icon: BookOpen, label: 'Materi LMS' },
 ];
 
 export default function AdminLayout({ children }: { children: ReactNode }) {

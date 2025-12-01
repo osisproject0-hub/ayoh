@@ -55,3 +55,14 @@ export interface Registration {
   status: 'Pending' | 'Accepted' | 'Rejected';
   formPayload: object;
 }
+
+export interface LearningMaterial {
+  id: string;
+  subject: string;
+  chapter: string;
+  title: string;
+  fileUrl: string;
+  uploaderId: string;
+  createdAt: Timestamp;
+  updatedAt?: Timestamp;
+}
