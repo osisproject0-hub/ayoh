@@ -63,11 +63,26 @@ const stepSchemas = [
   }),
 ];
 
-type FormData = z.infer<typeof stepSchemas[0]> & 
-              z.infer<typeof stepSchemas[1]> & 
-              z.infer<typeof stepSchemas[2]> &
-              z.infer<typeof stepSchemas[3]> &
-              z.infer<typeof stepSchemas[4]>;
+// Combine all schemas for the full form
+const fullFormSchema = z.object({
+  fullName: z.string().min(3, 'Nama lengkap harus diisi'),
+  gender: z.enum(['Laki-laki', 'Perempuan']),
+  birthPlace: z.string().min(1, 'Tempat lahir harus diisi'),
+  birthDate: z.string().min(1, 'Tanggal lahir harus diisi'),
+  address: z.string().min(10, 'Alamat lengkap harus diisi'),
+  previousSchool: z.string().min(1, 'Asal sekolah harus diisi'),
+  graduationYear: z.string().regex(/^\d{4}$/, 'Tahun kelulusan tidak valid'),
+  parentName: z.string().min(3, 'Nama orang tua harus diisi'),
+  parentJob: z.string().min(1, 'Pekerjaan orang tua harus diisi'),
+  contact: z.string().min(10, 'Nomor telepon/WA harus diisi'),
+  majorChoice1: z.string().min(1, 'Pilihan jurusan 1 harus dipilih'),
+  majorChoice2: z.string().min(1, 'Pilihan jurusan 2 harus dipilih'),
+  docIjazah: fileSchema.optional(),
+  docKK: fileSchema,
+  docAkta: fileSchema,
+});
+
+type FormData = z.infer<typeof fullFormSchema>;
 
 const majors = [
   "Teknik Komputer dan Jaringan (TKJ)",
@@ -91,12 +106,12 @@ export default function PPDBPage() {
   const router = useRouter();
 
   const methods = useForm<FormData>({
-    resolver: zodResolver(stepSchemas[currentStep]),
+    resolver: zodResolver(fullFormSchema),
     shouldUnregister: false,
     mode: "onChange",
     defaultValues: {
         fullName: '',
-        gender: undefined,
+        gender: 'Laki-laki',
         birthPlace: '',
         birthDate: '',
         address: '',
@@ -107,6 +122,9 @@ export default function PPDBPage() {
         contact: '',
         majorChoice1: '',
         majorChoice2: '',
+        docIjazah: undefined,
+        docKK: undefined,
+        docAkta: undefined,
     }
   });
 

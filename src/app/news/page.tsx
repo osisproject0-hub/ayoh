@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Header } from '@/app/header';
 import { Footer } from '@/components/footer';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { useCollection, useDocument } from '@/hooks/use-firestore';
+import { useCollection, useDoc } from '@/firebase';
 import { NewsArticle, Event, SchoolProfile, Achievement } from '@/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { format } from 'date-fns';
@@ -31,7 +31,7 @@ export default function Home() {
   const { data: news, loading: newsLoading } = useCollection<NewsArticle>('news', ['createdAt', 'desc'], 5);
   const { data: allEvents, loading: eventsLoading } = useCollection<Event>('events', ['startDate', 'asc']);
   const { data: achievements, loading: achievementsLoading } = useCollection<Achievement>('achievements', ['date', 'desc'], 6);
-  const { data: profile, loading: profileLoading } = useDocument<SchoolProfile>('schoolProfile', 'main');
+  const { data: profile, loading: profileLoading } = useDoc<SchoolProfile>('schoolProfile', 'main');
 
   const heroImage = PlaceHolderImages.find(p => p.id === 'hero-background');
   const schoolBuildingImage = PlaceHolderImages.find(p => p.id === 'school-building');

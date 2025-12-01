@@ -99,7 +99,7 @@ export function EventForm({ isOpen, setIsOpen, event }: EventFormProps) {
     try {
       const docId = event?.id || doc(collection(db, 'events')).id;
 
-      const dataToSave: Omit<Event, 'id'> & { id?: string, updatedAt: any } = {
+      const dataToSave: any = {
         name: values.name,
         description: values.description || '',
         location: values.location,

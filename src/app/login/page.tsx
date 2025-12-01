@@ -68,6 +68,9 @@ export default function LoginPage() {
         case 'auth/invalid-credential':
            setError('Email atau password salah. Silakan coba lagi.');
            break;
+        case 'auth/configuration-not-found':
+          setError('Firebase Authentication belum dikonfigurasi. Hubungi administrator sistem.');
+          break;
         default:
           setError('Terjadi kesalahan saat login. Silakan coba lagi nanti.');
           console.error(err);

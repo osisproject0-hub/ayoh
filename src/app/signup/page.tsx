@@ -73,6 +73,9 @@ export default function SignUpPage() {
         case 'auth/weak-password':
           setError('Password terlalu lemah. Gunakan minimal 6 karakter.');
           break;
+        case 'auth/configuration-not-found':
+          setError('Firebase Authentication belum dikonfigurasi. Hubungi administrator sistem.');
+          break;
         default:
           setError('Terjadi kesalahan saat pendaftaran. Silakan coba lagi nanti.');
           console.error(err);

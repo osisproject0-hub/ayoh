@@ -29,20 +29,20 @@ const TextOutputSchema = z.object({
 export async function suggestTitle(
   content: string
 ): Promise<{ text: string }> {
-  const { output } = await suggestTitleFlow({ content });
-  return output!;
+  const result = await suggestTitleFlow({ content });
+  return { text: result.text };
 }
 
 export async function draftFromKeywords(
   keywords: string
 ): Promise<{ text: string }> {
-  const { output } = await draftFromKeywordsFlow({ keywords });
-  return output!;
+  const result = await draftFromKeywordsFlow({ keywords });
+  return { text: result.text };
 }
 
 export async function proofread(text: string): Promise<{ text: string }> {
-  const { output } = await proofreadFlow({ text });
-  return output!;
+  const result = await proofreadFlow({ text });
+  return { text: result.text };
 }
 
 // Genkit Flows
