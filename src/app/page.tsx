@@ -1,3 +1,5 @@
+"use client";
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { Newspaper, Building, ChevronRight } from 'lucide-react';
@@ -6,16 +8,16 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-
-const news = [
-  { id: 1, title: 'Prestasi Gemilang Siswa di Lomba Kompetensi Siswa Tingkat Nasional', imageUrl: PlaceHolderImages.find(p => p.id === 'news-1')?.imageUrl, imageHint: PlaceHolderImages.find(p => p.id === 'news-1')?.imageHint },
-  { id: 2, title: 'Kegiatan Class Meeting Meriahkan Akhir Semester', imageUrl: PlaceHolderImages.find(p => p.id === 'news-2')?.imageUrl, imageHint: PlaceHolderImages.find(p => p.id === 'news-2')?.imageHint },
-  { id: 3, title: 'Workshop Peningkatan Keterampilan Guru di Era Digital', imageUrl: PlaceHolderImages.find(p => p.id === 'news-3')?.imageUrl, imageHint: PlaceHolderImages.find(p => p.id === 'news-3')?.imageHint },
-];
+import { useCollection } from '@/hooks/use-firestore';
+import { NewsArticle } from '@/types';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function Home() {
+  const { data: news, loading } = useCollection<NewsArticle>('news');
   const heroImage = PlaceHolderImages.find(p => p.id === 'hero-background');
   const schoolBuildingImage = PlaceHolderImages.find(p => p.id === 'school-building');
+
+  const displayedNews = news.filter(n => n.status === 'Published').slice(0, 3);
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -72,13 +74,25 @@ export default function Home() {
               <p className="text-muted-foreground mt-2 max-w-2xl mx-auto">Ikuti perkembangan dan kegiatan terbaru dari sekolah kami.</p>
             </div>
             <div className="grid md:grid-cols-3 gap-8">
-              {news.map((item) => (
+              {loading ? (
+                Array.from({ length: 3 }).map((_, i) => (
+                    <Card key={i} className="overflow-hidden group">
+                        <Skeleton className="w-full h-[225px]" />
+                        <CardHeader>
+                            <Skeleton className="h-6 w-3/4" />
+                            <Skeleton className="h-6 w-1/2" />
+                        </CardHeader>
+                        <CardContent>
+                            <Skeleton className="h-8 w-32" />
+                        </CardContent>
+                    </Card>
+                ))
+              ) : displayedNews.map((item) => (
                 <Card key={item.id} className="overflow-hidden group">
                   <div className="aspect-w-16 aspect-h-9 overflow-hidden">
                     {item.imageUrl && <Image
                       src={item.imageUrl}
                       alt={item.title}
-                      data-ai-hint={item.imageHint || 'news article'}
                       width={600}
                       height={400}
                       className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"

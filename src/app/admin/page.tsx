@@ -1,13 +1,17 @@
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+"use client";
+
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Newspaper, Megaphone, Users } from 'lucide-react';
+import { useCollection } from "@/hooks/use-firestore";
+import { NewsArticle, Announcement } from "@/types";
 
 export default function AdminDashboard() {
+  const { data: news, loading: newsLoading } = useCollection<NewsArticle>('news');
+  const { data: announcements, loading: announcementsLoading } = useCollection<Announcement>('announcements');
+  
+  // Hardcoded for now as we don't have a users collection
+  const totalAdmins = 2;
+
   return (
     <>
       <div className="flex items-center">
@@ -23,7 +27,7 @@ export default function AdminDashboard() {
                     <Newspaper className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">12</div>
+                    <div className="text-2xl font-bold">{newsLoading ? '...' : news.length}</div>
                     <p className="text-xs text-muted-foreground">artikel berita telah dipublikasikan</p>
                 </CardContent>
             </Card>
@@ -33,7 +37,7 @@ export default function AdminDashboard() {
                     <Megaphone className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">5</div>
+                    <div className="text-2xl font-bold">{announcementsLoading ? '...' : announcements.filter(a => a.status === 'Active').length}</div>
                     <p className="text-xs text-muted-foreground">pengumuman aktif saat ini</p>
                 </CardContent>
             </Card>
@@ -43,7 +47,7 @@ export default function AdminDashboard() {
                     <Users className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">2</div>
+                    <div className="text-2xl font-bold">{totalAdmins}</div>
                     <p className="text-xs text-muted-foreground">pengguna dengan hak akses admin</p>
                 </CardContent>
             </Card>

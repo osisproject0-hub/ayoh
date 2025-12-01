@@ -1,3 +1,5 @@
+"use client";
+
 import { PlusCircle, MoreHorizontal } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -24,14 +26,15 @@ import {
     DropdownMenuTrigger,
   } from "@/components/ui/dropdown-menu"
 import { Badge } from '@/components/ui/badge';
+import { useCollection } from '@/hooks/use-firestore';
+import { Announcement } from '@/types';
+import { format } from 'date-fns';
+import { id } from 'date-fns/locale';
 
-const mockAnnouncements = [
-    { id: '1', title: 'Jadwal Ujian Akhir Semester Ganjil', createdAt: '2023-11-01', status: 'Active' },
-    { id: '2', title: 'Informasi Pendaftaran Peserta Didik Baru (PPDB) 2024/2025', createdAt: '2023-10-28', status: 'Active' },
-    { id: '3', title: 'Libur Hari Raya Idul Fitri', createdAt: '2023-04-10', status: 'Archived' },
-]
 
 export default function AnnouncementsPage() {
+    const { data: announcements, loading } = useCollection<Announcement>('announcements');
+
     return (
         <div className="space-y-6">
             <div className="flex items-center">
@@ -48,7 +51,7 @@ export default function AnnouncementsPage() {
                 <CardHeader>
                     <CardTitle>Daftar Pengumuman</CardTitle>
                     <CardDescription>
-                        Total {mockAnnouncements.length} pengumuman.
+                        Total {loading ? 'memuat...' : `${announcements.length} pengumuman.`}
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -66,7 +69,11 @@ export default function AnnouncementsPage() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {mockAnnouncements.map(item => (
+                            {loading ? (
+                                <TableRow>
+                                    <TableCell colSpan={4} className="text-center">Memuat data pengumuman...</TableCell>
+                                </TableRow>
+                            ) : announcements.map(item => (
                                 <TableRow key={item.id}>
                                     <TableCell className="font-medium">
                                         {item.title}
@@ -75,7 +82,7 @@ export default function AnnouncementsPage() {
                                         <Badge variant={item.status === 'Active' ? 'default' : 'secondary'}>{item.status}</Badge>
                                     </TableCell>
                                     <TableCell className="hidden md:table-cell">
-                                        {item.createdAt}
+                                        {item.createdAt ? format(item.createdAt.toDate(), 'd MMMM yyyy', { locale: id }) : '-'}
                                     </TableCell>
                                     <TableCell>
                                         <DropdownMenu>

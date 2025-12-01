@@ -1,8 +1,7 @@
-import { PlusCircle } from 'lucide-react';
+"use client";
+
+import { PlusCircle, MoreHorizontal } from 'lucide-react';
 import Image from 'next/image';
-import {
-  MoreHorizontal
-} from "lucide-react"
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -27,15 +26,14 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Badge } from '@/components/ui/badge';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
-
-const mockNews = [
-    { id: '1', title: 'Prestasi Gemilang Siswa di Lomba Kompetensi Siswa Tingkat Nasional', createdAt: '2023-10-26', status: 'Published', imageUrl: PlaceHolderImages.find(p => p.id === 'news-1')?.imageUrl },
-    { id: '2', title: 'Kegiatan Class Meeting Meriahkan Akhir Semester', createdAt: '2023-10-20', status: 'Published', imageUrl: PlaceHolderImages.find(p => p.id === 'news-2')?.imageUrl },
-    { id: '3', title: 'Workshop Peningkatan Keterampilan Guru di Era Digital', createdAt: '2023-10-15', status: 'Draft', imageUrl: PlaceHolderImages.find(p => p.id === 'news-3')?.imageUrl },
-]
+import { useCollection } from '@/hooks/use-firestore';
+import { NewsArticle } from '@/types';
+import { format } from 'date-fns';
+import { id } from 'date-fns/locale';
 
 export default function NewsPage() {
+    const { data: news, loading } = useCollection<NewsArticle>('news');
+
     return (
         <div className="space-y-6">
             <div className="flex items-center">
@@ -52,7 +50,7 @@ export default function NewsPage() {
                 <CardHeader>
                     <CardTitle>Daftar Berita</CardTitle>
                     <CardDescription>
-                        Total {mockNews.length} berita.
+                        Total {loading ? 'memuat...' : `${news.length} berita.`}
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -73,7 +71,11 @@ export default function NewsPage() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {mockNews.map(newsItem => (
+                            {loading ? (
+                                <TableRow>
+                                    <TableCell colSpan={5} className="text-center">Memuat data berita...</TableCell>
+                                </TableRow>
+                            ) : news.map(newsItem => (
                                 <TableRow key={newsItem.id}>
                                     <TableCell className="hidden sm:table-cell">
                                         <Image
@@ -91,7 +93,7 @@ export default function NewsPage() {
                                         <Badge variant={newsItem.status === 'Published' ? 'default' : 'secondary'}>{newsItem.status}</Badge>
                                     </TableCell>
                                     <TableCell className="hidden md:table-cell">
-                                        {newsItem.createdAt}
+                                        {newsItem.createdAt ? format(newsItem.createdAt.toDate(), 'd MMMM yyyy', { locale: id }) : '-'}
                                     </TableCell>
                                     <TableCell>
                                     <DropdownMenu>

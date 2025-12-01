@@ -6,6 +6,7 @@ export interface NewsArticle {
   content: string;
   imageUrl: string;
   createdAt: Timestamp;
+  status: 'Published' | 'Draft';
 }
 
 export interface Announcement {
@@ -13,4 +14,5 @@ export interface Announcement {
   title: string;
   content: string;
   createdAt: Timestamp;
+  status: 'Active' | 'Archived';
 }
