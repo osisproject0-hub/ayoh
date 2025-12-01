@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from 'react';
 import { collection, onSnapshot, query, orderBy, Query, doc, onSnapshot as onDocSnapshot, DocumentReference, where, limit, Timestamp } from 'firebase/firestore';
-import { getFirebase } from '@/lib/firebase';
+import { db } from '@/lib/firebase';
 
 
 export function useCollection<T>(collectionName: string, initialOrderBy?: [string, 'asc' | 'desc'], queryLimit?: number) {
@@ -11,7 +11,6 @@ export function useCollection<T>(collectionName: string, initialOrderBy?: [strin
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const { db } = getFirebase();
     let q: Query;
     const collRef = collection(db, collectionName);
     
@@ -60,7 +59,6 @@ export function useDocument<T>(collectionName: string, docId: string) {
             setData(null);
             return;
         };
-        const { db } = getFirebase();
         const docRef = doc(db, collectionName, docId) as DocumentReference<T>;
         
         const unsubscribe = onDocSnapshot(docRef, (doc) => {

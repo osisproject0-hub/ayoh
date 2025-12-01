@@ -42,7 +42,7 @@ import { LmsForm } from './lms-form';
 import { useToast } from '@/hooks/use-toast';
 import { deleteDoc, doc } from 'firebase/firestore';
 import { deleteObject, ref } from 'firebase/storage';
-import { getFirebase } from '@/lib/firebase';
+import { db, storage } from '@/lib/firebase';
 
 export default function LmsPage() {
     const { data: materials, loading } = useCollection<LearningMaterial>('learningMaterials');
@@ -69,7 +69,6 @@ export default function LmsPage() {
 
     const handleDeleteConfirm = async () => {
         if (!materialToDelete) return;
-        const { db, storage } = getFirebase();
 
         try {
             // Delete file from storage

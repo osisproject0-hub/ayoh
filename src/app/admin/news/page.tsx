@@ -45,7 +45,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { deleteDoc, doc } from 'firebase/firestore';
 import { deleteObject, ref } from 'firebase/storage';
-import { getFirebase } from '@/lib/firebase';
+import { db, storage } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
 
 export default function NewsPage() {
@@ -73,7 +73,6 @@ export default function NewsPage() {
 
     const handleDeleteConfirm = async () => {
         if (!newsToDelete) return;
-        const { db, storage } = getFirebase();
 
         try {
             // Delete image from storage if it exists

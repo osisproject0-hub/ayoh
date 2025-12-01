@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Event } from '@/types';
-import { getFirebase } from '@/lib/firebase';
+import { db } from '@/lib/firebase';
 import { doc, setDoc, serverTimestamp, collection, Timestamp } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
@@ -94,7 +94,6 @@ export function EventForm({ isOpen, setIsOpen, event }: EventFormProps) {
   }, [event, isOpen, form]);
 
   const onSubmit = async (values: EventFormValues) => {
-    const { db } = getFirebase();
     setIsSubmitting(true);
     try {
       const docId = event?.id || doc(collection(db, 'events')).id;

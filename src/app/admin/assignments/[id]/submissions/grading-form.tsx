@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { AssignmentSubmission } from '@/types';
-import { getFirebase } from '@/lib/firebase';
+import { db } from '@/lib/firebase';
 import { doc, updateDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
 
@@ -67,8 +67,7 @@ export function GradingForm({ isOpen, setIsOpen, submission, onGradeUpdate }: Gr
 
   const onSubmit = async (values: GradingFormValues) => {
     if (!submission) return;
-    const { db } = getFirebase();
-
+    
     setIsSubmitting(true);
     try {
       const submissionRef = doc(db, `assignments/${submission.assignmentId}/submissions`, submission.id);

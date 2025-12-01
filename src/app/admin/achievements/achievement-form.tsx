@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Achievement } from '@/types';
-import { getFirebase } from '@/lib/firebase';
+import { db, storage } from '@/lib/firebase';
 import { doc, setDoc, serverTimestamp, collection, Timestamp } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { useToast } from '@/hooks/use-toast';
@@ -100,7 +100,6 @@ export function AchievementForm({ isOpen, setIsOpen, achievement }: AchievementF
   };
 
   const onSubmit = async (values: AchievementFormValues) => {
-    const { db, storage } = getFirebase();
     if (!proofFile && !achievement) {
         toast({ variant: 'destructive', title: "File Bukti Belum Dipilih", description: "Anda harus mengunggah file bukti prestasi." });
         return;

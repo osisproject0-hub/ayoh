@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { NewsArticle } from '@/types';
-import { getFirebase } from '@/lib/firebase';
+import { db, storage } from '@/lib/firebase';
 import { doc, setDoc, serverTimestamp, collection } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
 import { useAuth } from '@/hooks/use-auth';
@@ -104,7 +104,6 @@ export function NewsForm({ isOpen, setIsOpen, newsArticle }: NewsFormProps) {
         return;
     }
 
-    const { db, storage } = getFirebase();
     setIsSubmitting(true);
     try {
         const docId = newsArticle?.id || doc(collection(db, 'news')).id;

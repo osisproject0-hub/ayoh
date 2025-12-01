@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Announcement } from '@/types';
-import { getFirebase } from '@/lib/firebase';
+import { db } from '@/lib/firebase';
 import { doc, setDoc, serverTimestamp, collection } from 'firebase/firestore';
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
@@ -152,8 +152,7 @@ export function AnnouncementForm({
       });
       return;
     }
-    const { db } = getFirebase();
-
+    
     setIsSubmitting(true);
     try {
       const docId = announcement?.id || doc(collection(db, 'announcements')).id;

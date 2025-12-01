@@ -25,7 +25,7 @@ import { ArrowLeft, Download, Award, User, Clock, CheckCircle } from 'lucide-rea
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 import { doc, getDoc } from 'firebase/firestore';
-import { getFirebase } from '@/lib/firebase';
+import { db } from '@/lib/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
 import { GradingForm } from './grading-form';
 
@@ -45,7 +45,6 @@ export default function SubmissionsPage() {
 
   const fetchUsers = useCallback(async () => {
     if (submissions.length > 0) {
-      const { db } = getFirebase();
       setIsFetchingUsers(true);
       const submissionsWithUserDetails = await Promise.all(
         submissions.map(async (submission) => {

@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { LearningMaterial } from '@/types';
-import { getFirebase } from '@/lib/firebase';
+import { db, storage } from '@/lib/firebase';
 import { doc, setDoc, serverTimestamp, collection } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { useAuth } from '@/hooks/use-auth';
@@ -97,7 +97,6 @@ export function LmsForm({ isOpen, setIsOpen, learningMaterial }: LmsFormProps) {
         return;
     }
 
-    const { db, storage } = getFirebase();
     setIsSubmitting(true);
     try {
         const docId = learningMaterial?.id || doc(collection(db, 'learningMaterials')).id;

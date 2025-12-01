@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Assignment } from '@/types';
-import { getFirebase } from '@/lib/firebase';
+import { db } from '@/lib/firebase';
 import { doc, setDoc, serverTimestamp, collection, Timestamp } from 'firebase/firestore';
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
@@ -89,7 +89,6 @@ export function AssignmentForm({ isOpen, setIsOpen, assignment }: AssignmentForm
       });
       return;
     }
-    const { db } = getFirebase();
 
     setIsSubmitting(true);
     try {

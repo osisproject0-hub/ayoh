@@ -16,8 +16,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { getFirebase } from '@/lib/firebase';
 import { signOut } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 import { cn } from '@/lib/utils';
 
 const navItems = [
@@ -49,7 +49,6 @@ export default function TeacherLayout({ children }: { children: ReactNode }) {
   }, [user, loading, router]);
   
   const handleLogout = async () => {
-    const { auth } = getFirebase();
     await signOut(auth);
     router.push('/login');
   };
