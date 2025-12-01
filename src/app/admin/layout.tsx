@@ -4,7 +4,7 @@ import React, { ReactNode, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth';
-import { LayoutDashboard, Newspaper, Megaphone, LogOut, School, Settings, Ban, Users, BookOpen, Briefcase, UserPlus, ClipboardCheck } from 'lucide-react';
+import { LayoutDashboard, Newspaper, Megaphone, LogOut, School, Settings, Ban, Users, BookOpen, Briefcase, UserPlus, ClipboardCheck, CalendarDays } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -24,6 +24,7 @@ const navItems = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/admin/news', label: 'Berita', icon: Newspaper },
   { href: '/admin/announcements', label: 'Pengumuman', icon: Megaphone },
+  { href: '/admin/events', label: 'Event', icon: CalendarDays },
   { href: '/admin/ppdb', label: 'Pendaftar PPDB', icon: UserPlus },
   { href: '/admin/lms', label: 'Materi LMS', icon: BookOpen },
   { href: '/admin/assignments', label: 'Tugas', icon: ClipboardCheck },
@@ -44,15 +45,13 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
   useEffect(() => {
-    if (loading) return; // Jangan lakukan apapun saat masih loading
+    if (loading) return; 
 
-    // Jika tidak ada user, redirect ke login
     if (!user) {
       router.push('/login');
       return;
     }
-
-    // Jika user ada tapi bukan admin, redirect ke login
+    
     if (user.role !== 'admin') {
       router.push('/login');
       return;
@@ -70,7 +69,6 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     return name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
   };
 
-  // Tampilkan loading spinner jika sesi masih dimuat atau user tidak sesuai kriteria
   if (loading || !user || user.role !== 'admin') {
     return (
         <div className="flex items-center justify-center h-screen bg-background">
@@ -82,7 +80,6 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     );
   }
 
-  // Jika semua pengecekan lolos, tampilkan layout admin
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
       <div className="hidden border-r bg-card md:block">
