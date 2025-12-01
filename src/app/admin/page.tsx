@@ -5,13 +5,17 @@ import { Newspaper, Megaphone, Users, UserCheck } from 'lucide-react';
 import { useCollection } from "@/hooks/use-firestore";
 import { NewsArticle, Announcement, Registration } from "@/types";
 
+interface User {
+  id: string;
+  role?: 'admin' | 'teacher' | 'student';
+}
+
 export default function AdminDashboard() {
   const { data: news, loading: newsLoading } = useCollection<NewsArticle>('news');
   const { data: announcements, loading: announcementsLoading } = useCollection<Announcement>('announcements');
   const { data: registrations, loading: registrationsLoading } = useCollection<Registration>('registrations');
-  
-  // Hardcoded for now as we don't have a users collection with roles being dynamically counted.
-  const { data: users, loading: usersLoading } = useCollection('users');
+  const { data: users, loading: usersLoading } = useCollection<User>('users');
+
   const totalAdmins = users.filter(u => u.role === 'admin').length;
 
   return (

@@ -76,8 +76,15 @@ export default function NewsPage() {
         try {
             // Delete image from storage if it exists
             if (newsToDelete.imageUrl) {
-                const imageRef = ref(storage, newsToDelete.imageUrl);
-                await deleteObject(imageRef);
+                try {
+                  const imageRef = ref(storage, newsToDelete.imageUrl);
+                  await deleteObject(imageRef);
+                } catch (storageError: any) {
+                  // If file doesn't exist, we can ignore the error and proceed to delete the doc
+                  if (storageError.code !== 'storage/object-not-found') {
+                    throw storageError;
+                  }
+                }
             }
 
             // Delete document from firestore
@@ -150,7 +157,7 @@ export default function NewsPage() {
                                             alt={newsItem.title}
                                             className="aspect-square rounded-md object-cover"
                                             height="64"
-                                            src={newsItem.imageUrl || "https://picsum.photos/seed/news_thumb/64/64"}
+                                            src={newsItem.imageUrl || "https://placehold.co/64x64/e2e8f0/64748b?text=N/A"}
                                             width="64"
                                         />
                                     </TableCell>

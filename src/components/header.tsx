@@ -12,6 +12,7 @@ const navLinks = [
     { href: "/#berita", label: "Berita" },
     { href: "/materi", label: "Materi" },
     { href: "/ppdb", label: "PPDB" },
+    { href: "/ppdb/status", label: "Status PPDB" },
     { href: "/#kontak", label: "Kontak" },
 ];
 
