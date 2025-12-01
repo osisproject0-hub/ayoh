@@ -4,14 +4,6 @@ import { useState, useEffect } from 'react';
 import { collection, onSnapshot, query, orderBy, Query, doc, getDoc, DocumentReference, where, limit, Timestamp } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 
-// A mapped type to handle both collection queries and single document gets
-type FirestoreOptions<T> = {
-    collectionName: string;
-    docId?: string;
-    queries?: any[];
-    orderBy?: [string, 'asc' | 'desc'];
-    limit?: number;
-};
 
 export function useCollection<T>(collectionName: string, initialOrderBy?: [string, 'asc' | 'desc'], queryLimit?: number) {
   const [data, setData] = useState<T[]>([]);
@@ -23,6 +15,7 @@ export function useCollection<T>(collectionName: string, initialOrderBy?: [strin
     
     let effectiveOrderBy = initialOrderBy;
 
+    // Default sorting for specific collections if not provided
     if (!effectiveOrderBy) {
         if (collectionName === 'news' || collectionName === 'announcements' || collectionName === 'learningMaterials') {
             effectiveOrderBy = ['createdAt', 'desc'];
@@ -30,6 +23,7 @@ export function useCollection<T>(collectionName: string, initialOrderBy?: [strin
     }
 
     if (collectionName === 'events') {
+        // Special case for events: only show upcoming events on public pages
         q = query(collRef, where('startDate', '>=', Timestamp.now()), orderBy('startDate', 'asc'));
     } else if (effectiveOrderBy) {
         q = query(collRef, orderBy(effectiveOrderBy[0], effectiveOrderBy[1]));
@@ -57,8 +51,12 @@ export function useCollection<T>(collectionName: string, initialOrderBy?: [strin
     return () => unsubscribe();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [collectionName, queryLimit]);
+  
+  const customSetData = (newData: T[] | ((prevData: T[]) => T[])) => {
+    setData(newData);
+  };
 
-  return { data, loading };
+  return { data, loading, setData: customSetData };
 }
 
 

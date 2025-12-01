@@ -3,20 +3,16 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Newspaper, Megaphone, Users, UserCheck } from 'lucide-react';
 import { useCollection } from "@/hooks/use-firestore";
-import { NewsArticle, Announcement, Registration } from "@/types";
-
-interface User {
-  id: string;
-  role?: 'admin' | 'teacher' | 'student';
-}
+import { NewsArticle, Announcement, Registration, UserProfile } from "@/types";
 
 export default function AdminDashboard() {
   const { data: news, loading: newsLoading } = useCollection<NewsArticle>('news');
   const { data: announcements, loading: announcementsLoading } = useCollection<Announcement>('announcements');
   const { data: registrations, loading: registrationsLoading } = useCollection<Registration>('registrations');
-  const { data: users, loading: usersLoading } = useCollection<User>('users');
+  const { data: users, loading: usersLoading } = useCollection<UserProfile>('users');
 
   const totalAdmins = users.filter(u => u.role === 'admin').length;
+  const activeAnnouncements = announcements.filter(a => a.status === 'Active').length;
 
   return (
     <>
@@ -43,7 +39,7 @@ export default function AdminDashboard() {
                     <Megaphone className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">{announcementsLoading ? '...' : announcements.filter(a => a.status === 'Active').length}</div>
+                    <div className="text-2xl font-bold">{announcementsLoading ? '...' : activeAnnouncements}</div>
                     <p className="text-xs text-muted-foreground">dari total {announcementsLoading ? '...' : announcements.length} pengumuman</p>
                 </CardContent>
             </Card>

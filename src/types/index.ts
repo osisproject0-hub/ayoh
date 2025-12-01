@@ -29,6 +29,8 @@ export interface Event {
     endDate?: Timestamp;
     location: string;
     type: 'Academic' | 'General';
+    createdAt?: Timestamp;
+    updatedAt?: Timestamp;
 }
 
 export interface SchoolProfile {
@@ -89,11 +91,11 @@ export interface Assignment {
 }
 
 export interface UserProfile {
-    uid: string; // Firebase Auth UID
-    id: string; // Document ID (usually same as uid)
-    displayName?: string;
-    email?: string;
-    photoURL?: string;
+    uid: string;
+    id: string;
+    displayName?: string | null;
+    email?: string | null;
+    photoURL?: string | null;
     role?: 'admin' | 'teacher' | 'student';
 }
 

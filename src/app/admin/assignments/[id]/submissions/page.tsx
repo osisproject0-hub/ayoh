@@ -35,7 +35,7 @@ export default function SubmissionsPage() {
   const router = useRouter();
 
   const { data: assignment, loading: assignmentLoading } = useDocument<Assignment>('assignments', assignmentId as string);
-  const { data: submissions, loading: submissionsLoading, setData: setSubmissions } = useCollection<AssignmentSubmission>(`assignments/${assignmentId}/submissions`);
+  const { data: submissions, loading: submissionsLoading, setData: setSubmissionsData } = useCollection<AssignmentSubmission>(`assignments/${assignmentId}/submissions`);
 
   const [submissionsWithUsers, setSubmissionsWithUsers] = useState<SubmissionWithUser[]>([]);
   const [isFetchingUsers, setIsFetchingUsers] = useState(true);
@@ -73,7 +73,7 @@ export default function SubmissionsPage() {
   };
   
   const handleGradeUpdate = (updatedSubmission: AssignmentSubmission) => {
-    setSubmissions(prev => 
+    setSubmissionsWithUsers(prev => 
       prev.map(s => s.id === updatedSubmission.id ? { ...s, ...updatedSubmission } : s)
     );
   };
