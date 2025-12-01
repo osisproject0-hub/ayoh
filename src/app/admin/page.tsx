@@ -1,16 +1,18 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Newspaper, Megaphone, Users } from 'lucide-react';
+import { Newspaper, Megaphone, Users, UserCheck } from 'lucide-react';
 import { useCollection } from "@/hooks/use-firestore";
-import { NewsArticle, Announcement } from "@/types";
+import { NewsArticle, Announcement, Registration } from "@/types";
 
 export default function AdminDashboard() {
   const { data: news, loading: newsLoading } = useCollection<NewsArticle>('news');
   const { data: announcements, loading: announcementsLoading } = useCollection<Announcement>('announcements');
+  const { data: registrations, loading: registrationsLoading } = useCollection<Registration>('registrations');
   
-  // Hardcoded for now as we don't have a users collection
-  const totalAdmins = 2;
+  // Hardcoded for now as we don't have a users collection with roles being dynamically counted.
+  const { data: users, loading: usersLoading } = useCollection('users');
+  const totalAdmins = users.filter(u => u.role === 'admin').length;
 
   return (
     <>
@@ -20,7 +22,7 @@ export default function AdminDashboard() {
       <div
         className="flex flex-1 items-start justify-start rounded-lg border border-dashed shadow-sm p-4 md:p-8"
       >
-        <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-3 w-full">
+        <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-4 w-full">
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium">Total Berita</CardTitle>
@@ -33,21 +35,31 @@ export default function AdminDashboard() {
             </Card>
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Total Pengumuman</CardTitle>
+                    <CardTitle className="text-sm font-medium">Pengumuman Aktif</CardTitle>
                     <Megaphone className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
                     <div className="text-2xl font-bold">{announcementsLoading ? '...' : announcements.filter(a => a.status === 'Active').length}</div>
-                    <p className="text-xs text-muted-foreground">pengumuman aktif saat ini</p>
+                    <p className="text-xs text-muted-foreground">dari total {announcementsLoading ? '...' : announcements.length} pengumuman</p>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Pendaftar PPDB</CardTitle>
+                    <Users className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                    <div className="text-2xl font-bold">{registrationsLoading ? '...' : registrations.length}</div>
+                    <p className="text-xs text-muted-foreground">total calon siswa baru</p>
                 </CardContent>
             </Card>
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium">Total Admin</CardTitle>
-                    <Users className="h-4 w-4 text-muted-foreground" />
+                    <UserCheck className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">{totalAdmins}</div>
+                    <div className="text-2xl font-bold">{usersLoading ? '...' : totalAdmins}</div>
                     <p className="text-xs text-muted-foreground">pengguna dengan hak akses admin</p>
                 </CardContent>
             </Card>
