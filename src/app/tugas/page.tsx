@@ -1,6 +1,7 @@
+
 'use client';
 
-import { useCollection } from '@/hooks/use-firestore';
+import { useCollection } from '@/firebase';
 import { Assignment } from '@/types';
 import { Header } from '@/app/header';
 import { Footer } from '@/components/footer';

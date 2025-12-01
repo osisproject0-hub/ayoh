@@ -21,12 +21,11 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
-import { useCollection } from '@/hooks/use-firestore';
+import { useCollection, getFirebase } from '@/firebase';
 import { Registration } from '@/types';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 import { doc, updateDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
 import {
   AlertDialog,
@@ -60,6 +59,7 @@ export default function PpdbAdminPage() {
   const handleUpdateStatus = async () => {
     if (!selectedRegistration || !action) return;
 
+    const { db } = getFirebase();
     const docRef = doc(db, 'registrations', selectedRegistration.id);
     try {
         await updateDoc(docRef, {

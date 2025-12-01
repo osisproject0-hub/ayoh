@@ -6,9 +6,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Announcement } from '@/types';
-import { db } from '@/lib/firebase';
+import { getFirebase, useUser } from '@/firebase';
 import { doc, setDoc, serverTimestamp, collection } from 'firebase/firestore';
-import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import {
   suggestTitle,
@@ -64,7 +63,7 @@ export function AnnouncementForm({
   setIsOpen,
   announcement,
 }: AnnouncementFormProps) {
-  const { user } = useAuth();
+  const { user } = useUser();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [aiAction, setAiAction] = useState<
@@ -154,6 +153,7 @@ export function AnnouncementForm({
     }
     
     setIsSubmitting(true);
+    const { db } = getFirebase();
     try {
       const docId = announcement?.id || doc(collection(db, 'announcements')).id;
 

@@ -6,8 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { School, LogIn, AlertTriangle, Loader2 } from 'lucide-react';
 import { signInWithEmailAndPassword } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
-import { useAuth } from '@/hooks/use-auth';
+import { getFirebase, useUser } from '@/firebase';
 
 import { Button } from "@/components/ui/button";
 import {
@@ -28,7 +27,7 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
-  const { user, loading } = useAuth();
+  const { user, loading } = useUser();
 
   useEffect(() => {
     if (!loading && user) {
@@ -55,9 +54,9 @@ export default function LoginPage() {
     setIsSubmitting(true);
     setError(null);
     try {
-      // Sign in will trigger the onAuthStateChanged in AuthProvider,
-      // which will then trigger the useEffect above to redirect.
+      const { auth } = getFirebase();
       await signInWithEmailAndPassword(auth, email, password);
+      // The useUser hook will handle redirection
     } catch (err: any) {
       switch (err.code) {
         case 'auth/user-not-found':

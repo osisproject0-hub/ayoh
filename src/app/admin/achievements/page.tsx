@@ -38,7 +38,7 @@ import {
     AlertDialogTitle 
 } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
-import { useCollection } from '@/hooks/use-firestore';
+import { useCollection, getFirebase } from '@/firebase';
 import { Achievement } from '@/types';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
@@ -46,7 +46,6 @@ import { AchievementForm } from './achievement-form';
 import { useToast } from '@/hooks/use-toast';
 import { deleteDoc, doc } from 'firebase/firestore';
 import { deleteObject, ref } from 'firebase/storage';
-import { db, storage } from '@/lib/firebase';
 
 export default function AchievementsPage() {
     const { data: achievements, loading } = useCollection<Achievement>('achievements', ['date', 'desc']);
@@ -73,6 +72,7 @@ export default function AchievementsPage() {
 
     const handleDeleteConfirm = async () => {
         if (!achievementToDelete) return;
+        const { db, storage } = getFirebase();
 
         try {
             if (achievementToDelete.proofUrl) {

@@ -6,10 +6,9 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { NewsArticle } from '@/types';
-import { db, storage } from '@/lib/firebase';
+import { getFirebase, useUser } from '@/firebase';
 import { doc, setDoc, serverTimestamp, collection } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage';
-import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 
 import {
@@ -55,7 +54,7 @@ interface NewsFormProps {
 }
 
 export function NewsForm({ isOpen, setIsOpen, newsArticle }: NewsFormProps) {
-  const { user } = useAuth();
+  const { user } = useUser();
   const { toast } = useToast();
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -105,6 +104,7 @@ export function NewsForm({ isOpen, setIsOpen, newsArticle }: NewsFormProps) {
     }
 
     setIsSubmitting(true);
+    const { db, storage } = getFirebase();
     try {
         const docId = newsArticle?.id || doc(collection(db, 'news')).id;
         let imageUrl = newsArticle?.imageUrl || '';

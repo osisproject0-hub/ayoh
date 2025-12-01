@@ -4,7 +4,7 @@
 import React, { ReactNode, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { useAuth } from '@/hooks/use-auth';
+import { useUser, getFirebase } from '@/firebase';
 import { LayoutDashboard, LogOut, School, Settings, BookOpen, ClipboardCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -17,7 +17,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { signOut } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
 import { cn } from '@/lib/utils';
 
 const navItems = [
@@ -38,7 +37,7 @@ const isActive = (pathname: string, href: string) => {
 };
 
 export default function TeacherLayout({ children }: { children: ReactNode }) {
-  const { user, loading } = useAuth();
+  const { user, loading } = useUser();
   const router = useRouter();
   const pathname = usePathname();
 
@@ -49,6 +48,7 @@ export default function TeacherLayout({ children }: { children: ReactNode }) {
   }, [user, loading, router]);
   
   const handleLogout = async () => {
+    const { auth } = getFirebase();
     await signOut(auth);
     router.push('/login');
   };

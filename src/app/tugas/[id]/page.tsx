@@ -2,7 +2,7 @@
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
-import { useDocument } from '@/hooks/use-firestore';
+import { useDoc, useUser, getFirebase } from '@/firebase';
 import { Assignment, AssignmentSubmission } from '@/types';
 import { Header } from '@/app/header';
 import { Footer } from '@/components/footer';
@@ -14,9 +14,7 @@ import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 import Link from 'next/link';
 import React, { useState, useEffect } from 'react';
-import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
-import { db, storage } from '@/lib/firebase';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { collection, addDoc, serverTimestamp, query, where, getDocs, onSnapshot } from 'firebase/firestore';
 import { Input } from '@/components/ui/input';
@@ -24,8 +22,8 @@ import { Input } from '@/components/ui/input';
 export default function DetailTugasPage() {
   const { id: assignmentId } = useParams();
   const router = useRouter();
-  const { user, loading: authLoading } = useAuth();
-  const { data: assignment, loading: assignmentLoading } = useDocument<Assignment>('assignments', assignmentId as string);
+  const { user, loading: authLoading } = useUser();
+  const { data: assignment, loading: assignmentLoading } = useDoc<Assignment>('assignments', assignmentId as string);
   const { toast } = useToast();
 
   const [file, setFile] = useState<File | null>(null);
@@ -38,6 +36,7 @@ export default function DetailTugasPage() {
   useEffect(() => {
     if (user && assignment) {
       setIsCheckingSubmission(true);
+      const { db } = getFirebase();
       const submissionsRef = collection(db, `assignments/${assignment.id}/submissions`);
       const q = query(submissionsRef, where("studentId", "==", user.uid));
       
@@ -81,6 +80,7 @@ export default function DetailTugasPage() {
     if (!assignmentId) return;
 
     setIsSubmitting(true);
+    const { db, storage } = getFirebase();
     try {
       const storageRef = ref(storage, `assignment-submissions/${assignmentId}/${user.uid}/${file.name}`);
       const snapshot = await uploadBytes(storageRef, file);

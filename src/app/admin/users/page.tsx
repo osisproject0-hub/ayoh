@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -17,7 +18,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { useCollection } from '@/hooks/use-firestore';
+import { useCollection } from '@/firebase';
 import { UserProfile } from '@/types';
 import { Users, MoreHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';

@@ -3,7 +3,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BookOpen, ClipboardCheck, Star } from 'lucide-react';
-import { useCollection } from "@/hooks/use-firestore";
+import { useCollection } from "@/firebase";
 import { LearningMaterial, Assignment } from "@/types";
 
 export default function StudentDashboard() {

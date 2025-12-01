@@ -1,5 +1,5 @@
 
-import { initializeApp, getApps, getApp } from "firebase/app";
+import { initializeApp, getApps, getApp, FirebaseApp } from "firebase/app";
 
 const firebaseConfig = {
   "projectId": "studio-8002299688-d7bfa",
@@ -11,8 +11,13 @@ const firebaseConfig = {
   "storageBucket": "studio-8002299688-d7bfa.appspot.com"
 };
 
-
 // Initialize Firebase
-const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+function initializeFirebase(): FirebaseApp {
+  if (!getApps().length) {
+    return initializeApp(firebaseConfig);
+  } else {
+    return getApp();
+  }
+}
 
-export { app };
+export const app = initializeFirebase();

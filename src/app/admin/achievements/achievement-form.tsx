@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Achievement } from '@/types';
-import { db, storage } from '@/lib/firebase';
+import { getFirebase } from '@/firebase';
 import { doc, setDoc, serverTimestamp, collection, Timestamp } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { useToast } from '@/hooks/use-toast';
@@ -106,6 +106,7 @@ export function AchievementForm({ isOpen, setIsOpen, achievement }: AchievementF
     }
 
     setIsSubmitting(true);
+    const { db, storage } = getFirebase();
     try {
         const docId = achievement?.id || doc(collection(db, 'achievements')).id;
         let proofUrl = achievement?.proofUrl || '';

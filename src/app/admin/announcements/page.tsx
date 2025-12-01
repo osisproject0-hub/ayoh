@@ -38,14 +38,13 @@ import {
     AlertDialogTitle 
 } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
-import { useCollection } from '@/hooks/use-firestore';
+import { useCollection, getFirebase } from '@/firebase';
 import { Announcement } from '@/types';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 import { AnnouncementForm } from './announcement-form';
 import { useToast } from '@/hooks/use-toast';
 import { deleteDoc, doc } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
 
 
 export default function AnnouncementsPage() {
@@ -73,6 +72,7 @@ export default function AnnouncementsPage() {
 
     const handleDeleteConfirm = async () => {
         if (!announcementToDelete) return;
+        const { db } = getFirebase();
 
         try {
             await deleteDoc(doc(db, 'announcements', announcementToDelete.id));

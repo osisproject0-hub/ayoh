@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { useCollection, useDocument } from '@/hooks/use-firestore';
+import { useCollection, useDoc, getFirebase } from '@/firebase';
 import { Assignment, AssignmentSubmission, UserProfile } from '@/types';
 import {
   Card,
@@ -25,7 +25,6 @@ import { ArrowLeft, Download, Award, User, Clock, CheckCircle } from 'lucide-rea
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 import { doc, getDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
 import { Skeleton } from '@/components/ui/skeleton';
 import { GradingForm } from './grading-form';
 
@@ -35,7 +34,7 @@ export default function SubmissionsPage() {
   const { id: assignmentId } = useParams();
   const router = useRouter();
 
-  const { data: assignment, loading: assignmentLoading } = useDocument<Assignment>('assignments', assignmentId as string);
+  const { data: assignment, loading: assignmentLoading } = useDoc<Assignment>('assignments', assignmentId as string);
   const { data: submissions, loading: submissionsLoading, setData: setSubmissionsData } = useCollection<AssignmentSubmission>(`assignments/${assignmentId}/submissions`);
 
   const [submissionsWithUsers, setSubmissionsWithUsers] = useState<SubmissionWithUser[]>([]);
@@ -46,6 +45,7 @@ export default function SubmissionsPage() {
   const fetchUsers = useCallback(async () => {
     if (submissions.length > 0) {
       setIsFetchingUsers(true);
+      const { db } = getFirebase();
       const submissionsWithUserDetails = await Promise.all(
         submissions.map(async (submission) => {
           if (!submission.studentId) return submission;

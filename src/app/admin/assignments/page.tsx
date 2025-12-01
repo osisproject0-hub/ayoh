@@ -31,17 +31,15 @@ import {
     AlertDialogAction, 
     AlertDialogCancel, 
     AlertDialogContent, 
-    AlertDialogDescription, 
-    AlertDialogFooter, 
+    AlertDialogDescription,     AlertDialogFooter, 
     AlertDialogHeader, 
     AlertDialogTitle 
 } from '@/components/ui/alert-dialog';
-import { useCollection } from '@/hooks/use-firestore';
+import { useCollection, getFirebase } from '@/firebase';
 import { Assignment } from '@/types';
 import { AssignmentForm } from './assignment-form';
 import { useToast } from '@/hooks/use-toast';
 import { deleteDoc, doc } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
 import { useRouter } from 'next/navigation';
@@ -72,6 +70,7 @@ export default function AssignmentsPage() {
 
     const handleDeleteConfirm = async () => {
         if (!assignmentToDelete) return;
+        const { db } = getFirebase();
 
         try {
             await deleteDoc(doc(db, 'assignments', assignmentToDelete.id));

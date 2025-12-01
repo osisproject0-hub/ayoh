@@ -9,7 +9,7 @@ import {
   SheetContent,
   SheetTrigger,
 } from "@/components/ui/sheet"
-import { useAuth } from '@/hooks/use-auth';
+import { useUser } from '@/firebase';
 
 const navLinks = [
     { href: "/#profil", label: "Profil" },
@@ -22,7 +22,7 @@ const navLinks = [
 ];
 
 export function Header() {
-  const { user } = useAuth();
+  const { user } = useUser();
 
   const getDashboardLink = () => {
     if (!user) return "/login";

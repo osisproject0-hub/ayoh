@@ -1,8 +1,9 @@
+
 "use client";
 
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import { useDocument, useCollection } from '@/hooks/use-firestore';
+import { useDoc, useCollection } from '@/firebase';
 import { Registration, UploadedFile } from '@/types';
 import { Header } from '@/app/header';
 import { Footer } from '@/components/footer';
@@ -16,7 +17,7 @@ import { Button } from '@/components/ui/button';
 
 export default function RegistrationStatusPage() {
     const { id: registrationId } = useParams();
-    const { data: registration, loading } = useDocument<Registration>('registrations', registrationId as string);
+    const { data: registration, loading } = useDoc<Registration>('registrations', registrationId as string);
     const { data: files, loading: filesLoading } = useCollection<UploadedFile>(`registrations/${registrationId}/uploadedFiles`);
 
     const uploadedFiles = files[0];

@@ -1,9 +1,10 @@
+
 "use client";
 
 import { useParams } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useDocument } from '@/hooks/use-firestore';
+import { useDoc } from '@/firebase';
 import { NewsArticle } from '@/types';
 import { Header } from '@/app/header';
 import { Footer } from '@/components/footer';
@@ -15,7 +16,7 @@ import { id } from 'date-fns/locale';
 
 export default function NewsDetailPage() {
   const { id: newsId } = useParams();
-  const { data: newsItem, loading } = useDocument<NewsArticle>('news', newsId as string);
+  const { data: newsItem, loading } = useDoc<NewsArticle>('news', newsId as string);
 
   return (
     <div className="flex flex-col min-h-screen bg-background">

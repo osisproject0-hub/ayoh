@@ -6,10 +6,9 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { LearningMaterial } from '@/types';
-import { db, storage } from '@/lib/firebase';
+import { getFirebase, useUser } from '@/firebase';
 import { doc, setDoc, serverTimestamp, collection } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 
 import {
@@ -48,7 +47,7 @@ interface LmsFormProps {
 }
 
 export function LmsForm({ isOpen, setIsOpen, learningMaterial }: LmsFormProps) {
-  const { user } = useAuth();
+  const { user } = useUser();
   const { toast } = useToast();
   const [file, setFile] = useState<File | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -98,6 +97,7 @@ export function LmsForm({ isOpen, setIsOpen, learningMaterial }: LmsFormProps) {
     }
 
     setIsSubmitting(true);
+    const { db, storage } = getFirebase();
     try {
         const docId = learningMaterial?.id || doc(collection(db, 'learningMaterials')).id;
         let fileUrl = learningMaterial?.fileUrl || '';

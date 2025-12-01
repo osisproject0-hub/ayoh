@@ -1,10 +1,10 @@
+
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { BookOpen, ClipboardCheck, PlusCircle } from 'lucide-react';
-import { useCollection } from "@/hooks/use-firestore";
+import { useCollection, useUser } from "@/firebase";
 import { LearningMaterial, Assignment } from "@/types";
-import { useAuth } from "@/hooks/use-auth";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -26,7 +26,7 @@ function StatCard({ title, value, icon, loading, description }: { title: string,
 
 
 export default function TeacherDashboard() {
-  const { user } = useAuth();
+  const { user } = useUser();
   const { data: materials, loading: materialsLoading } = useCollection<LearningMaterial>('learningMaterials');
   const { data: assignments, loading: assignmentsLoading } = useCollection<Assignment>('assignments');
 

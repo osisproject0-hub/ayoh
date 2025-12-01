@@ -1,8 +1,9 @@
+
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Newspaper, Megaphone, Users, UserCheck } from 'lucide-react';
-import { useCollection } from "@/hooks/use-firestore";
+import { useCollection } from "@/firebase";
 import { NewsArticle, Announcement, Registration, UserProfile } from "@/types";
 
 export default function AdminDashboard() {

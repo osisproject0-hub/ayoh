@@ -28,7 +28,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Badge } from '@/components/ui/badge';
-import { useCollection } from '@/hooks/use-firestore';
+import { useCollection, getFirebase } from '@/firebase';
 import { NewsArticle } from '@/types';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
@@ -45,7 +45,6 @@ import {
 } from '@/components/ui/alert-dialog';
 import { deleteDoc, doc } from 'firebase/firestore';
 import { deleteObject, ref } from 'firebase/storage';
-import { db, storage } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
 
 export default function NewsPage() {
@@ -73,6 +72,7 @@ export default function NewsPage() {
 
     const handleDeleteConfirm = async () => {
         if (!newsToDelete) return;
+        const { db, storage } = getFirebase();
 
         try {
             // Delete image from storage if it exists

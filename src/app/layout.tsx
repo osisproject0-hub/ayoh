@@ -1,7 +1,8 @@
+
 import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
-import { AuthProvider } from '@/contexts/auth-context';
+import { FirebaseProvider } from '@/firebase';
 
 export const metadata: Metadata = {
   title: 'Portal SMK LPPMRI 2 Kedungreja',
@@ -23,10 +24,10 @@ export default function RootLayout({
         <meta name="theme-color" content="#2563eb" />
       </head>
       <body className="font-body antialiased bg-background">
-        <AuthProvider>
+        <FirebaseProvider>
           {children}
           <Toaster />
-        </AuthProvider>
+        </FirebaseProvider>
       </body>
     </html>
   );
