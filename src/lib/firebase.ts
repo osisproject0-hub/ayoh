@@ -12,11 +12,27 @@ const firebaseConfig = {
   "messagingSenderId": "931387425712"
 };
 
-// Initialize Firebase
-const app: FirebaseApp = getApps().length ? getApp() : initializeApp(firebaseConfig);
+let app: FirebaseApp;
+let auth: Auth;
+let db: Firestore;
+let storage: any; // Use 'any' for storage to avoid type issues with getStorage() if needed
 
-const auth: Auth = getAuth(app);
-const db: Firestore = getFirestore(app);
-const storage = getStorage(app);
+function initializeFirebase() {
+  if (!getApps().length) {
+    app = initializeApp(firebaseConfig);
+    auth = getAuth(app);
+    db = getFirestore(app);
+    storage = getStorage(app);
+  } else {
+    app = getApp();
+    auth = getAuth(app);
+    db = getFirestore(app);
+    storage = getStorage(app);
+  }
+}
 
+// Initialize on module load
+initializeFirebase();
+
+// Export the initialized services directly
 export { app, auth, db, storage };
