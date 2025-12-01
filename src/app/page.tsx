@@ -2,22 +2,28 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { Newspaper, Building, ChevronRight } from 'lucide-react';
+import { Newspaper, Building, ChevronRight, CalendarDays, Award, Target } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { useCollection } from '@/hooks/use-firestore';
-import { NewsArticle } from '@/types';
+import { useCollection, useDocument } from '@/hooks/use-firestore';
+import { NewsArticle, Event, SchoolProfile, Achievement } from '@/types';
 import { Skeleton } from '@/components/ui/skeleton';
+import { format } from 'date-fns';
+import { id } from 'date-fns/locale';
 
 export default function Home() {
-  const { data: news, loading } = useCollection<NewsArticle>('news');
+  const { data: news, loading: newsLoading } = useCollection<NewsArticle>('news', ['createdAt', 'desc'], 3);
+  const { data: events, loading: eventsLoading } = useCollection<Event>('events', ['startDate', 'asc'], 2);
+  const { data: achievements, loading: achievementsLoading } = useCollection<Achievement>('achievements', ['date', 'desc'], 6);
+  const { data: profile, loading: profileLoading } = useDocument<SchoolProfile>('schoolProfile', 'main');
+
   const heroImage = PlaceHolderImages.find(p => p.id === 'hero-background');
   const schoolBuildingImage = PlaceHolderImages.find(p => p.id === 'school-building');
 
-  const displayedNews = news.filter(n => n.status === 'Published').slice(0, 3);
+  const displayedNews = news.filter(n => n.status === 'Published');
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -44,15 +50,29 @@ export default function Home() {
 
         <section id="profil" className="py-16 md:py-24 bg-background">
           <div className="container grid md:grid-cols-2 gap-12 items-center">
-            <div className="space-y-4">
+            <div className="space-y-6">
               <h2 className="text-3xl font-bold font-headline text-primary flex items-center gap-3"><Building className="h-8 w-8" /> Profil Sekolah</h2>
-              <p className="text-muted-foreground">
-                SMK LPPMRI 2 Kedungreja adalah lembaga pendidikan kejuruan yang berkomitmen untuk menyediakan pendidikan berkualitas yang relevan dengan kebutuhan industri. Dengan fasilitas modern, kurikulum terkini, dan tenaga pengajar profesional, kami siap mengantarkan siswa-siswi menjadi tenaga kerja yang handal dan berdaya saing tinggi.
-              </p>
-              <p className="text-muted-foreground">
-                Kami menawarkan berbagai program keahlian yang dirancang untuk membekali siswa dengan pengetahuan teoretis dan keterampilan praktis yang mendalam.
-              </p>
-              <Button variant="outline">Lihat Program Keahlian</Button>
+              {profileLoading ? (
+                <div className="space-y-4">
+                    <Skeleton className="h-6 w-1/4" />
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-5/6" />
+                    <Skeleton className="h-6 w-1/4" />
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-5/6" />
+                </div>
+              ) : profile && (
+                <div className="space-y-6">
+                    <div>
+                        <h3 className="text-xl font-semibold flex items-center gap-2 text-primary/90"><Target className="h-5 w-5"/> Visi</h3>
+                        <p className="text-muted-foreground mt-2">{profile.visi}</p>
+                    </div>
+                    <div>
+                        <h3 className="text-xl font-semibold flex items-center gap-2 text-primary/90"><Target className="h-5 w-5"/> Misi</h3>
+                        <p className="text-muted-foreground mt-2 whitespace-pre-line">{profile.misi}</p>
+                    </div>
+                </div>
+              )}
             </div>
             <div className="rounded-lg overflow-hidden shadow-lg">
               {schoolBuildingImage && <Image
@@ -70,11 +90,11 @@ export default function Home() {
         <section id="berita" className="py-16 md:py-24 bg-secondary/50">
           <div className="container">
             <div className="text-center mb-12">
-              <h2 className="text-3xl font-bold font-headline text-primary flex items-center justify-center gap-3"><Newspaper className="h-8 w-8" /> Berita & Pengumuman</h2>
+              <h2 className="text-3xl font-bold font-headline text-primary flex items-center justify-center gap-3"><Newspaper className="h-8 w-8" /> Berita Terkini</h2>
               <p className="text-muted-foreground mt-2 max-w-2xl mx-auto">Ikuti perkembangan dan kegiatan terbaru dari sekolah kami.</p>
             </div>
             <div className="grid md:grid-cols-3 gap-8">
-              {loading ? (
+              {newsLoading ? (
                 Array.from({ length: 3 }).map((_, i) => (
                     <Card key={i} className="overflow-hidden group">
                         <Skeleton className="w-full h-[225px]" />
@@ -88,22 +108,26 @@ export default function Home() {
                     </Card>
                 ))
               ) : displayedNews.map((item) => (
-                <Card key={item.id} className="overflow-hidden group">
-                  <div className="aspect-w-16 aspect-h-9 overflow-hidden">
-                    {item.imageUrl && <Image
-                      src={item.imageUrl}
-                      alt={item.title}
-                      width={600}
-                      height={400}
-                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    />}
-                  </div>
-                  <CardHeader>
-                    <CardTitle className="text-lg font-headline leading-snug h-16">{item.title}</CardTitle>
-                  </CardHeader>
+                <Card key={item.id} className="overflow-hidden group flex flex-col">
+                  <Link href={`/news/${item.id}`} className="flex-grow">
+                    <div className="aspect-video overflow-hidden">
+                      {item.imageUrl && <Image
+                        src={item.imageUrl}
+                        alt={item.title}
+                        width={600}
+                        height={400}
+                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />}
+                    </div>
+                    <CardHeader>
+                      <CardTitle className="text-lg font-headline leading-snug h-16">{item.title}</CardTitle>
+                    </CardHeader>
+                  </Link>
                   <CardContent>
-                    <Button variant="link" className="p-0 text-primary">
-                      Baca Selengkapnya <ChevronRight className="ml-1 h-4 w-4" />
+                    <Button variant="link" asChild className="p-0 text-primary">
+                        <Link href={`/news/${item.id}`}>
+                            Baca Selengkapnya <ChevronRight className="ml-1 h-4 w-4" />
+                        </Link>
                     </Button>
                   </CardContent>
                 </Card>
@@ -114,6 +138,74 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        <section id="events" className="py-16 md:py-24 bg-background">
+            <div className="container">
+                <div className="text-center mb-12">
+                    <h2 className="text-3xl font-bold font-headline text-primary flex items-center justify-center gap-3"><CalendarDays className="h-8 w-8" /> Event Mendatang</h2>
+                    <p className="text-muted-foreground mt-2 max-w-2xl mx-auto">Jangan lewatkan acara dan kegiatan penting sekolah.</p>
+                </div>
+                <div className="max-w-4xl mx-auto">
+                    {eventsLoading ? (
+                        <div className="space-y-4">
+                            <Skeleton className="h-24 w-full" />
+                            <Skeleton className="h-24 w-full" />
+                        </div>
+                    ) : (
+                        <ul className="space-y-6">
+                            {events.map(event => (
+                                <li key={event.id} className="flex items-center gap-6 p-4 border rounded-lg shadow-sm hover:shadow-md transition-shadow">
+                                    <div className="flex flex-col items-center justify-center bg-primary text-primary-foreground rounded-md p-4 w-24 text-center">
+                                        <span className="text-3xl font-bold">{format(event.startDate.toDate(), 'd')}</span>
+                                        <span className="text-sm font-medium">{format(event.startDate.toDate(), 'MMM', { locale: id })}</span>
+                                    </div>
+                                    <div className="flex-1">
+                                        <h3 className="font-headline font-semibold text-lg">{event.name}</h3>
+                                        <p className="text-sm text-muted-foreground">{event.description.substring(0,100)}...</p>
+                                        <p className="text-xs text-muted-foreground mt-1">Lokasi: {event.location}</p>
+                                    </div>
+                                    <Button variant="outline" size="sm">Lihat Detail</Button>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
+            </div>
+        </section>
+
+        <section id="achievements" className="py-16 md:py-24 bg-secondary/50">
+            <div className="container">
+                <div className="text-center mb-12">
+                    <h2 className="text-3xl font-bold font-headline text-primary flex items-center justify-center gap-3"><Award className="h-8 w-8" /> Prestasi Terbaru</h2>
+                    <p className="text-muted-foreground mt-2 max-w-2xl mx-auto">Apresiasi bagi siswa dan siswi yang telah mengharumkan nama sekolah.</p>
+                </div>
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                    {achievementsLoading ? (
+                        Array.from({ length: 6 }).map((_, i) => (
+                            <Skeleton key={i} className="aspect-square w-full" />
+                        ))
+                    ) : (
+                        achievements.map(achievement => (
+                            <div key={achievement.id} className="relative aspect-square group overflow-hidden rounded-lg">
+                                <Image 
+                                    src={achievement.proofUrl || 'https://picsum.photos/seed/achieve/300/300'} 
+                                    alt={achievement.title}
+                                    fill
+                                    className="object-cover transition-transform duration-300 group-hover:scale-110"
+                                />
+                                <div className="absolute inset-0 bg-black/60 flex items-end p-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <div className="text-white">
+                                        <h4 className="font-bold text-sm">{achievement.title}</h4>
+                                        <p className="text-xs">{achievement.winnerName} - {achievement.level}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        ))
+                    )}
+                </div>
+            </div>
+        </section>
+
       </main>
       <Footer />
     </div>

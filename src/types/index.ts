@@ -5,6 +5,7 @@ export interface NewsArticle {
   title: string;
   content: string;
   imageUrl: string;
+  authorId?: string;
   createdAt: Timestamp;
   status: 'Published' | 'Draft';
 }
@@ -13,6 +14,33 @@ export interface Announcement {
   id: string;
   title: string;
   content: string;
+  authorId?: string;
   createdAt: Timestamp;
   status: 'Active' | 'Archived';
+}
+
+export interface Event {
+    id: string;
+    name: string;
+    description: string;
+    startDate: Timestamp;
+    endDate?: Timestamp;
+    location: string;
+    type: 'Academic' | 'General';
+}
+
+export interface SchoolProfile {
+    visi: string;
+    misi: string;
+    sejarah: string;
+}
+
+export interface Achievement {
+    id: string;
+    title: string;
+    winnerName: string;
+    category: string;
+    level: 'School' | 'District' | 'Province' | 'National' | 'International';
+    date: Timestamp;
+    proofUrl: string;
 }
