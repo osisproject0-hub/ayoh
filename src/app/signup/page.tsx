@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { School, UserPlus, AlertTriangle, Loader2 } from 'lucide-react';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
-import { getFirebase } from '@/lib/firebase';
+import { auth, db } from '@/lib/firebase';
 
 import { Button } from "@/components/ui/button";
 import {
@@ -40,8 +40,6 @@ export default function SignUpPage() {
         setIsSubmitting(false);
         return;
     }
-
-    const { auth, db } = getFirebase();
 
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
