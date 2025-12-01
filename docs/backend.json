@@ -153,6 +153,108 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["subject", "title", "fileUrl", "uploaderId"]
+    },
+    "Quiz": {
+      "title": "Quiz",
+      "description": "Represents a quiz or exam.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "creatorId": { "$ref": "#/entities/Teacher" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "subject", "creatorId"]
+    },
+    "QuizQuestion": {
+      "title": "Quiz Question",
+      "description": "A single question within a quiz.",
+      "type": "object",
+      "properties": {
+        "quizId": { "$ref": "#/entities/Quiz" },
+        "questionText": { "type": "string" },
+        "questionType": { "type": "string", "enum": ["multiple-choice", "short-answer", "essay"] },
+        "options": { "type": "array", "items": { "type": "string" } },
+        "correctAnswer": { "type": "string" }
+      },
+      "required": ["quizId", "questionText", "questionType"]
+    },
+    "QuizAttempt": {
+      "title": "Quiz Attempt",
+      "description": "A student's attempt for a specific quiz.",
+      "type": "object",
+      "properties": {
+        "quizId": { "$ref": "#/entities/Quiz" },
+        "studentId": { "$ref": "#/entities/Student" },
+        "answers": { "type": "object" },
+        "score": { "type": "number" },
+        "submittedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["quizId", "studentId", "answers", "submittedAt"]
+    },
+    "Assignment": {
+      "title": "Assignment",
+      "description": "An assignment for students to complete.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "subject": { "type": "string" },
+        "creatorId": { "$ref": "#/entities/Teacher" },
+        "dueDate": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "subject", "creatorId", "dueDate"]
+    },
+    "AssignmentSubmission": {
+      "title": "Assignment Submission",
+      "description": "A student's submission for an assignment.",
+      "type": "object",
+      "properties": {
+        "assignmentId": { "$ref": "#/entities/Assignment" },
+        "studentId": { "$ref": "#/entities/Student" },
+        "fileUrl": { "type": "string", "format": "uri" },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "grade": { "type": "number" },
+        "feedback": { "type": "string" }
+      },
+      "required": ["assignmentId", "studentId", "fileUrl", "submittedAt"]
+    },
+    "ForumThread": {
+      "title": "Forum Thread",
+      "description": "A discussion thread in the forum.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "authorId": { "$ref": "#/entities/User" },
+        "subject": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "content", "authorId", "subject"]
+    },
+    "ForumPost": {
+      "title": "Forum Post",
+      "description": "A reply within a forum thread.",
+      "type": "object",
+      "properties": {
+        "threadId": { "$ref": "#/entities/ForumThread" },
+        "authorId": { "$ref": "#/entities/User" },
+        "content": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["threadId", "authorId", "content"]
+    },
+    "UserProgress": {
+      "title": "User Progress",
+      "description": "Tracks a student's progress through learning materials.",
+      "type": "object",
+      "properties": {
+        "studentId": { "$ref": "#/entities/Student" },
+        "subject": { "type": "string" },
+        "completedMaterialIds": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["studentId", "subject", "completedMaterialIds"]
     }
   },
   "auth": {
@@ -202,6 +304,38 @@
     "/learningMaterials/{materialId}": {
       "schema": { "$ref": "#/entities/LearningMaterial" },
       "description": "Collection for learning materials (LMS)."
+    },
+    "/quizzes/{quizId}": {
+      "schema": { "$ref": "#/entities/Quiz" },
+      "description": "Collection for quizzes and exams."
+    },
+    "/quizzes/{quizId}/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/QuizQuestion" },
+      "description": "Sub-collection for questions within a specific quiz."
+    },
+    "/quizAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizAttempt" },
+      "description": "Collection for student quiz attempts."
+    },
+    "/assignments/{assignmentId}": {
+      "schema": { "$ref": "#/entities/Assignment" },
+      "description": "Collection for assignments."
+    },
+    "/assignments/{assignmentId}/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/AssignmentSubmission" },
+      "description": "Sub-collection for student submissions for a specific assignment."
+    },
+    "/forumThreads/{threadId}": {
+      "schema": { "$ref": "#/entities/ForumThread" },
+      "description": "Collection for forum discussion threads."
+    },
+    "/forumThreads/{threadId}/posts/{postId}": {
+      "schema": { "$ref": "#/entities/ForumPost" },
+      "description": "Sub-collection for posts within a forum thread."
+    },
+    "/userProgress/{progressId}": {
+      "schema": { "$ref": "#/entities/UserProgress" },
+      "description": "Tracks student progress in subjects."
     }
   }
 }
