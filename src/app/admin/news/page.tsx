@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from 'react';
 import { PlusCircle, MoreHorizontal } from 'lucide-react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
@@ -30,9 +31,76 @@ import { useCollection } from '@/hooks/use-firestore';
 import { NewsArticle } from '@/types';
 import { format } from 'date-fns';
 import { id } from 'date-fns/locale';
+import { NewsForm } from './news-form';
+import { 
+    AlertDialog, 
+    AlertDialogAction, 
+    AlertDialogCancel, 
+    AlertDialogContent, 
+    AlertDialogDescription, 
+    AlertDialogFooter, 
+    AlertDialogHeader, 
+    AlertDialogTitle 
+} from '@/components/ui/alert-dialog';
+import { deleteDoc, doc } from 'firebase/firestore';
+import { deleteObject, ref } from 'firebase/storage';
+import { db, storage } from '@/lib/firebase';
+import { useToast } from '@/hooks/use-toast';
 
 export default function NewsPage() {
     const { data: news, loading } = useCollection<NewsArticle>('news');
+    const [isFormOpen, setIsFormOpen] = useState(false);
+    const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+    const [selectedNews, setSelectedNews] = useState<NewsArticle | null>(null);
+    const [newsToDelete, setNewsToDelete] = useState<NewsArticle | null>(null);
+    const { toast } = useToast();
+
+    const handleAdd = () => {
+        setSelectedNews(null);
+        setIsFormOpen(true);
+    };
+
+    const handleEdit = (newsItem: NewsArticle) => {
+        setSelectedNews(newsItem);
+        setIsFormOpen(true);
+    };
+
+    const handleDeleteClick = (newsItem: NewsArticle) => {
+        setNewsToDelete(newsItem);
+        setIsDeleteDialogOpen(true);
+    }
+
+    const handleDeleteConfirm = async () => {
+        if (!newsToDelete) return;
+
+        try {
+            // Delete image from storage if it exists
+            if (newsToDelete.imageUrl) {
+                const imageRef = ref(storage, newsToDelete.imageUrl);
+                await deleteObject(imageRef);
+            }
+
+            // Delete document from firestore
+            await deleteDoc(doc(db, 'news', newsToDelete.id));
+
+            toast({
+                title: "Berita Dihapus",
+                description: "Artikel berita berhasil dihapus.",
+            });
+
+        } catch (error) {
+            console.error("Error deleting news:", error);
+            toast({
+                variant: 'destructive',
+                title: "Gagal Menghapus",
+                description: "Terjadi kesalahan saat menghapus berita.",
+            });
+        } finally {
+            setIsDeleteDialogOpen(false);
+            setNewsToDelete(null);
+        }
+    };
+    
 
     return (
         <div className="space-y-6">
@@ -41,7 +109,7 @@ export default function NewsPage() {
                     <h1 className="text-lg font-semibold md:text-2xl font-headline">Manajemen Berita</h1>
                     <p className="text-muted-foreground text-sm">Buat, edit, dan kelola semua berita sekolah di sini.</p>
                 </div>
-                <Button>
+                <Button onClick={handleAdd}>
                     <PlusCircle className="h-4 w-4 mr-2" />
                     Tambah Berita
                 </Button>
@@ -79,7 +147,7 @@ export default function NewsPage() {
                                 <TableRow key={newsItem.id}>
                                     <TableCell className="hidden sm:table-cell">
                                         <Image
-                                            alt="News image"
+                                            alt={newsItem.title}
                                             className="aspect-square rounded-md object-cover"
                                             height="64"
                                             src={newsItem.imageUrl || "https://picsum.photos/seed/news_thumb/64/64"}
@@ -109,8 +177,8 @@ export default function NewsPage() {
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent align="end">
                                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                            <DropdownMenuItem>Edit</DropdownMenuItem>
-                                            <DropdownMenuItem>Delete</DropdownMenuItem>
+                                            <DropdownMenuItem onClick={() => handleEdit(newsItem)}>Edit</DropdownMenuItem>
+                                            <DropdownMenuItem onClick={() => handleDeleteClick(newsItem)} className="text-destructive">Delete</DropdownMenuItem>
                                         </DropdownMenuContent>
                                     </DropdownMenu>
                                     </TableCell>
@@ -120,6 +188,27 @@ export default function NewsPage() {
                     </Table>
                 </CardContent>
             </Card>
+
+            <NewsForm
+                isOpen={isFormOpen}
+                setIsOpen={setIsFormOpen}
+                newsArticle={selectedNews}
+            />
+
+            <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                    <AlertDialogTitle>Anda yakin ingin menghapus berita ini?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        Tindakan ini tidak dapat dibatalkan. Ini akan menghapus data berita secara permanen dari server.
+                    </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                    <AlertDialogCancel>Batal</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleDeleteConfirm}>Lanjutkan</AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </div>
     );
 }
