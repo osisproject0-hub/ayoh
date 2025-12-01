@@ -98,6 +98,11 @@ export function NewsForm({ isOpen, setIsOpen, newsArticle }: NewsFormProps) {
         return;
     }
 
+    if (!imageFile && !newsArticle) {
+        toast({ variant: 'destructive', title: "Gambar Belum Dipilih", description: "Anda harus memilih gambar utama untuk berita." });
+        return;
+    }
+
     setIsSubmitting(true);
     try {
         const docId = newsArticle?.id || doc(collection(db, 'news')).id;
